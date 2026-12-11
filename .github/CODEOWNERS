@@ -1,0 +1,17 @@
+# Owners are requested as reviewers automatically.
+
+# Backend (Ben + Claude Code)
+/manifest.yml        @Benjamin-G-Leo
+/src/                @Benjamin-G-Leo
+/seed/               @Benjamin-G-Leo
+
+# Frontend & demo (Friend + Gemini CLI)
+/static/             @potatoinmilkyway-netizen
+/docs/demo/          @potatoinmilkyway-netizen
+/README.md           @potatoinmilkyway-netizen
+
+# Shared: both must review
+/AGENTS.md           @Benjamin-G-Leo @potatoinmilkyway-netizen
+/docs/CONTRACT.md    @Benjamin-G-Leo @potatoinmilkyway-netizen
+/docs/PLAN.md        @Benjamin-G-Leo @potatoinmilkyway-netizen
+/.github/            @Benjamin-G-Leo @potatoinmilkyway-netizen
