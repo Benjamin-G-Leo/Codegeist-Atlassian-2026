@@ -67,15 +67,15 @@ export function App() {
     return {
       key: p.id,
       cells: [
-        { key: 'title', content: p.title },
-        { key: 'customer', content: p.customer },
+        { key: p.title, content: p.title },
+        { key: p.customer, content: p.customer },
         {
-          key: 'status',
+          key: meta.label,
           content: <Lozenge appearance={meta.appearance}>{meta.label}</Lozenge>,
         },
-        { key: 'dueDate', content: p.dueDate },
+        { key: p.dueDate, content: p.dueDate },
         { key: 'issues', content: p.issueKeys.join(', ') || '—' },
-        { key: 'owner', content: p.ownerName },
+        { key: p.ownerName, content: p.ownerName },
       ],
     };
   });
@@ -86,7 +86,6 @@ export function App() {
         padding: token('space.300', '24px'),
         backgroundColor: token('elevation.surface', '#FFFFFF'),
         color: token('color.text', '#172B4D'),
-        minHeight: '100vh',
       }}
     >
       <div
