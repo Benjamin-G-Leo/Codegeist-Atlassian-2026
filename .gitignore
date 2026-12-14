@@ -1,0 +1,9 @@
+node_modules/
+/.forge/
+.env
+.env.*
+!.env.development
+static/*/build/
+static/*/dist/
+.DS_Store
+.idea/

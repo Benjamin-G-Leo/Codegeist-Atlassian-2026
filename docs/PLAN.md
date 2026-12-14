@@ -1,7 +1,7 @@
 # Promise Keeper — Team Plan (Codegeist 2026)
 
 > **Deadline: Tuesday 22 Dec 2026, 12:00 PM PT** (per Atlassian's community announcement — confirm on Devpost).
-> Today is 11 Dec → **~11 days**. Submission-ready on **21 Dec**; 22 Dec morning is buffer.
+> Re-planned on 14 Dec (setup started 2 days late) → **8 days**. Submission-ready on **21 Dec**; 22 Dec morning is buffer.
 
 **Category:** Apps for Business Teams
 **Bonus prizes targeted:** Rovo agents · Atlassian MCP (`rovo:mcp`) · Teamwork Graph · (stretch) Marketplace
@@ -50,10 +50,10 @@ Human assigns issue #14 → tells their agent "work on #14"
 
 ## 3. Phases (issues are created on GitHub for Phases 0–1; later phases get issues as we reach them)
 
-### Phase 0 — Setup & contract (Thu 11 – Fri 12 Dec)
+### Phase 0 — Setup & contract (Mon 14 Dec)
 | Ben + Claude | Friend + Gemini |
 |---|---|
-| Dev site with Jira/Confluence/JSM, confirm Rovo on | Own dev site, Node 22+, Forge CLI, `forge login` |
+| Demo site via `forge site provision` (done: one-atlas-zgpl.atlassian.net), confirm Rovo on | Own dev site, Node 22+, Forge CLI, `forge login` |
 | Forge CLI, `forge create` (Custom UI), push skeleton | Install Gemini CLI, clone repo, confirm it loads `AGENTS.md` |
 | Add friend as app contributor; branch protection on `main` | Mockups of dashboard, drawer, issue panel (AI Studio) |
 | Request Teamwork Graph API access/scopes | Scaffold `static/dashboard` + `static/issue-panel` with mocks |
@@ -61,7 +61,7 @@ Human assigns issue #14 → tells their agent "work on #14"
 
 **Exit:** skeleton installs on Ben's site; UI renders mock data with `npm run dev`.
 
-### Phase 1 — Core MVP (Sat 13 – Mon 15 Dec)
+### Phase 1 — Core MVP (Tue 15 – Wed 16 Dec)
 | Ben + Claude | Friend + Gemini |
 |---|---|
 | Custom Entity Store `promise` + indexes | Dashboard: customer groups, lozenges, filters |
@@ -72,7 +72,7 @@ Human assigns issue #14 → tells their agent "work on #14"
 
 **Exit:** create a promise in the UI → shows on dashboard and issue panel on the real site.
 
-### Phase 2 — Intelligence (Tue 16 – Thu 18 Dec)
+### Phase 2 — Intelligence (Thu 17 – Fri 18 Dec)
 | Ben + Claude | Friend + Gemini |
 |---|---|
 | Risk engine rules + hourly `scheduledTrigger` + `scanNow` | Risk reasons, "Scan now", history timeline, at-risk banner |
@@ -82,7 +82,7 @@ Human assigns issue #14 → tells their agent "work on #14"
 
 **Exit:** moving an issue to a later sprint flips a promise to *At risk* within one scan; agent can log/find/draft.
 
-### Phase 3 — Bonus & polish (Fri 19 – Sat 20 Dec)
+### Phase 3 — Bonus & polish (Sat 19 – Sun 20 Dec)
 | Ben + Claude | Friend + Gemini |
 |---|---|
 | `rovo:mcp` exposing find/log/risk-report; test from MCP client | Empty/loading/error states, dark mode, copy pass |
@@ -103,7 +103,8 @@ Human assigns issue #14 → tells their agent "work on #14"
 ## 4. Requirements checklist
 
 ### Accounts
-- [ ] Atlassian account ×2 + free developer site ×2 (Ben's = demo site)
+- [ ] Atlassian account ×2. Demo site: `forge site provision` (the web signup asks for a corporate email; the CLI doesn't)
+- [ ] Developer Space "Promise Keeper" (created) — add friend as app contributor in the developer console
 - [ ] Rovo enabled on the demo site
 - [ ] Teamwork Graph API access/scopes (EAP/Preview — check)
 - [ ] Site admin on demo site (to enable external MCP access)
@@ -112,7 +113,7 @@ Human assigns issue #14 → tells their agent "work on #14"
 - [ ] (Stretch) Marketplace vendor account
 
 ### Tools
-- [ ] Node.js 22+ and git (both). Ben has Node 24 installed.
+- [ ] Node.js **22.23.4+ or 24.22.1+** (Forge CLI 16 refuses older) and git (both). Ben: Node 24.24 via nvm.
 - [ ] Forge CLI: `npm i -g @forge/cli`, then `forge login` (both)
 - [ ] Ben: Claude Code · Friend: Gemini CLI (`npm i -g @google/gemini-cli`, sign in with the Google AI Pro account) + AI Studio
 - [ ] GitHub CLI `gh` (lets agents read issues/PRs and leave reviews) — `brew install gh` then `gh auth login` (both)

@@ -1,0 +1,36 @@
+# Promise Keeper — Forge manifest (owned by backend: Ben + Claude Code, see AGENTS.md)
+modules:
+  # Full-page "Promises" dashboard in Jira's Apps menu (UI: static/dashboard)
+  jira:globalPage:
+    - key: promise-keeper-dashboard
+      resource: dashboard
+      resolver:
+        function: resolver
+      title: Promises
+  # Panel on every Jira issue showing customer promises that depend on it (UI: static/issue-panel)
+  jira:issuePanel:
+    - key: promise-keeper-issue-panel
+      resource: issue-panel
+      resolver:
+        function: resolver
+      title: Customer promises
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+  function:
+    - key: resolver
+      handler: index.handler
+resources:
+  # Built by the frontend (npm run build inside each static app)
+  - key: dashboard
+    path: static/dashboard/build
+  - key: issue-panel
+    path: static/issue-panel/build
+permissions:
+  scopes:
+    - storage:app
+    - read:jira-work
+app:
+  runtime:
+    name: nodejs24.x
+    memoryMB: 256
+    architecture: arm64
+  id: ari:cloud:ecosystem::app/92a1f1fb-2441-4146-9c46-698fd29ecdc3
