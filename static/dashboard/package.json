@@ -1,0 +1,31 @@
+{
+  "name": "promise-keeper-dashboard",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "lint": "tsc --noEmit",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@atlaskit/button": "^21.1.0",
+    "@atlaskit/css-reset": "^6.10.0",
+    "@atlaskit/dynamic-table": "^16.1.0",
+    "@atlaskit/empty-state": "^8.1.0",
+    "@atlaskit/lozenge": "^12.1.0",
+    "@atlaskit/spinner": "^16.1.0",
+    "@atlaskit/tokens": "^3.1.0",
+    "@forge/bridge": "^4.3.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^4.3.4",
+    "typescript": "^5.6.3",
+    "vite": "^6.0.1"
+  }
+}

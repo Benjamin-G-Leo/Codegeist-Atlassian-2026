@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Promise Keeper — Jira Issue Panel (Atlassian Design Mockup)</title>
+  <style>
+    :root {
+      --ds-surface: #ffffff;
+      --ds-surface-sunken: #f7f8f9;
+      --ds-border: #dcdfe4;
+      --ds-text: #172b4d;
+      --ds-text-subtle: #44546f;
+      --ds-text-subtlest: #626f86;
+      --ds-blue: #0c66e4;
+      --ds-blue-subtle: #e9f2ff;
+      --ds-blue-text: #0055cc;
+      --ds-yellow-bg: #fff7d6;
+      --ds-yellow-text: #7f5f01;
+      --ds-red-bg: #ffeceb;
+      --ds-red-text: #ae2e24;
+      --ds-shadow-card: 0 1px 1px rgba(9, 30, 66, 0.25), 0 0 1px rgba(9, 30, 66, 0.31);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, "Fira Sans", "Droid Sans", "Helvetica Neue", sans-serif;
+      font-size: 14px;
+      line-height: 20px;
+      color: var(--ds-text);
+      background: var(--ds-surface-sunken);
+      padding: 28px 24px;
+    }
+
+    /* Simulated Jira Issue Layout */
+    .jira-issue-shell {
+      max-width: 1020px;
+      margin: 0 auto;
+      background: var(--ds-surface);
+      border-radius: 4px;
+      box-shadow: var(--ds-shadow-card);
+      display: grid;
+      grid-template-columns: 1fr 300px;
+      overflow: hidden;
+    }
+
+    .issue-main {
+      padding: 24px 28px;
+      border-right: 1px solid var(--ds-border);
+    }
+    .issue-breadcrumb {
+      font-size: 12px;
+      color: var(--ds-text-subtlest);
+      margin-bottom: 8px;
+    }
+    .issue-title {
+      margin: 0 0 16px;
+      font-size: 22px;
+      line-height: 28px;
+      font-weight: 600;
+    }
+    .issue-desc-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ds-text-subtle);
+      margin-bottom: 6px;
+    }
+    .issue-desc {
+      color: var(--ds-text-subtle);
+      margin: 0 0 24px;
+    }
+
+    /* Promise Keeper Issue Panel */
+    .pk-panel {
+      border: 1px solid var(--ds-border);
+      border-radius: 4px;
+      background: var(--ds-surface);
+      overflow: hidden;
+    }
+    .pk-panel-header {
+      background: var(--ds-surface-sunken);
+      border-bottom: 1px solid var(--ds-border);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .pk-panel-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      font-size: 13px;
+    }
+    .pk-badge {
+      width: 20px;
+      height: 20px;
+      border-radius: 3px;
+      background: var(--ds-blue);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+    }
+    .pk-link {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ds-blue-text);
+      text-decoration: none;
+    }
+    .pk-link:hover { text-decoration: underline; }
+
+    .pk-panel-body {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .pk-summary-line {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ds-text);
+    }
+
+    .promise-row {
+      border: 1px solid var(--ds-border);
+      border-left: 3px solid var(--ds-red-text);
+      border-radius: 3px;
+      padding: 12px 14px;
+      background: var(--ds-surface);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .promise-row-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .promise-name {
+      font-weight: 600;
+      color: var(--ds-blue-text);
+    }
+    .promise-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 12px;
+      color: var(--ds-text-subtle);
+    }
+    .risk-note {
+      font-size: 12px;
+      color: var(--ds-red-text);
+      background: var(--ds-red-bg);
+      padding: 6px 10px;
+      border-radius: 3px;
+    }
+
+    /* Lozenge */
+    .lozenge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 6px;
+      border-radius: 3px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+    .loz-atrisk { background: var(--ds-yellow-bg); color: var(--ds-yellow-text); }
+    .loz-inprog { background: var(--ds-blue-subtle); color: var(--ds-blue-text); }
+
+    /* Jira Right Details Column */
+    .issue-sidebar {
+      padding: 24px 20px;
+      background: var(--ds-surface);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .sidebar-item-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ds-text-subtlest);
+      margin-bottom: 4px;
+    }
+    .sidebar-item-val {
+      font-size: 13px;
+      color: var(--ds-text);
+    }
+
+    @media (max-width: 780px) {
+      .jira-issue-shell { grid-template-columns: 1fr; }
+      .issue-main { border-right: none; border-bottom: 1px solid var(--ds-border); }
+    }
+  </style>
+</head>
+<body>
+  <div class="jira-issue-shell">
+    <div class="issue-main">
+      <div class="issue-breadcrumb">SHOP · SHOP-42</div>
+      <h1 class="issue-title">Implement streaming CSV export for order reports</h1>
+
+      <div class="issue-desc-label">Description</div>
+      <p class="issue-desc">
+        Allow enterprise customers to export full order history as a streaming CSV file directly from the admin portal.
+      </p>
+
+      <!-- Promise Keeper Issue Panel -->
+      <section class="pk-panel" aria-label="Promise Keeper issue panel">
+        <div class="pk-panel-header">
+          <div class="pk-panel-title-wrap">
+            <span class="pk-badge">PK</span>
+            <span>Promise Keeper</span>
+          </div>
+          <a class="pk-link" href="1-dashboard.html">Open dashboard ↗</a>
+        </div>
+
+        <div class="pk-panel-body">
+          <div class="pk-summary-line">1 customer promise depends on this issue</div>
+
+          <div class="promise-row">
+            <div class="promise-row-top">
+              <span class="promise-name">CSV export</span>
+              <span class="lozenge loz-atrisk">At risk</span>
+            </div>
+            <div class="promise-meta">
+              <span><strong>Customer:</strong> Acme Corp</span>
+              <span><strong>Due date:</strong> 15 Jan 2027</span>
+              <span><strong>Owner:</strong> Alex Rivera</span>
+            </div>
+            <div class="risk-note">
+              SHOP-42 moved to Sprint 9, ending after the due date.
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <aside class="issue-sidebar">
+      <div>
+        <div class="sidebar-item-label">Status</div>
+        <div class="sidebar-item-val"><span class="lozenge loz-inprog">In progress</span></div>
+      </div>
+      <div>
+        <div class="sidebar-item-label">Assignee</div>
+        <div class="sidebar-item-val">Maya Lin</div>
+      </div>
+      <div>
+        <div class="sidebar-item-label">Sprint</div>
+        <div class="sidebar-item-val">Sprint 9 (ends 22 Jan 2027)</div>
+      </div>
+      <div>
+        <div class="sidebar-item-label">Fix version</div>
+        <div class="sidebar-item-val">v2.4.0</div>
+      </div>
+    </aside>
+  </div>
+</body>
+</html>

@@ -1,0 +1,637 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Promise Keeper — Dashboard (Atlassian Design Mockup)</title>
+  <style>
+    :root {
+      --ds-surface: #ffffff;
+      --ds-surface-sunken: #f7f8f9;
+      --ds-surface-raised: #ffffff;
+      --ds-surface-hovered: #f1f2f4;
+      --ds-border: #dcdfe4;
+      --ds-border-bold: #8590a2;
+      --ds-text: #172b4d;
+      --ds-text-subtle: #44546f;
+      --ds-text-subtlest: #626f86;
+      --ds-blue: #0c66e4;
+      --ds-blue-hover: #0055cc;
+      --ds-blue-subtle: #e9f2ff;
+      --ds-blue-text: #0055cc;
+      --ds-green-bg: #dcfff1;
+      --ds-green-text: #216e4e;
+      --ds-yellow-bg: #fff7d6;
+      --ds-yellow-text: #7f5f01;
+      --ds-red-bg: #ffeceb;
+      --ds-red-text: #ae2e24;
+      --ds-inprog-bg: #e9f2ff;
+      --ds-inprog-text: #0055cc;
+      --ds-shadow-card: 0 1px 1px rgba(9, 30, 66, 0.25), 0 0 1px rgba(9, 30, 66, 0.31);
+      --ds-shadow-overlay: 0 8px 12px rgba(9, 30, 66, 0.15), 0 0 1px rgba(9, 30, 66, 0.31);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, "Fira Sans", "Droid Sans", "Helvetica Neue", sans-serif;
+      font-size: 14px;
+      line-height: 20px;
+      color: var(--ds-text);
+      background: var(--ds-surface-sunken);
+    }
+
+    /* Top Jira Navigation Chrome */
+    .topnav {
+      height: 56px;
+      background: var(--ds-surface);
+      border-bottom: 1px solid var(--ds-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .topnav-left {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 16px;
+      color: var(--ds-text);
+    }
+    .brand-mark {
+      width: 24px;
+      height: 24px;
+      border-radius: 4px;
+      background: var(--ds-blue);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .nav-links {
+      display: flex;
+      gap: 4px;
+    }
+    .nav-link {
+      padding: 6px 10px;
+      border-radius: 3px;
+      color: var(--ds-text-subtle);
+      font-weight: 500;
+      text-decoration: none;
+    }
+    .nav-link.active {
+      color: var(--ds-blue-text);
+      background: var(--ds-blue-subtle);
+    }
+    .avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #0052cc;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 28px 32px 48px;
+    }
+
+    /* Page Header */
+    .page-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .page-title {
+      margin: 0;
+      font-size: 24px;
+      line-height: 28px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+    .page-subtitle {
+      margin: 4px 0 0;
+      color: var(--ds-text-subtlest);
+    }
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    /* Buttons (Atlaskit look) */
+    .btn {
+      height: 32px;
+      padding: 0 12px;
+      border-radius: 3px;
+      border: none;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.12s ease;
+    }
+    .btn-primary {
+      background: var(--ds-blue);
+      color: #ffffff;
+    }
+    .btn-primary:hover { background: var(--ds-blue-hover); }
+    .btn-subtle {
+      background: rgba(9, 30, 66, 0.04);
+      color: var(--ds-text);
+    }
+    .btn-subtle:hover { background: rgba(9, 30, 66, 0.08); }
+
+    /* Customer Summary Cards */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .customer-card {
+      background: var(--ds-surface);
+      border-radius: 4px;
+      box-shadow: var(--ds-shadow-card);
+      padding: 16px 18px;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: border-color 0.12s ease, transform 0.12s ease;
+    }
+    .customer-card:hover {
+      background: var(--ds-surface-hovered);
+    }
+    .customer-card.selected {
+      border-color: var(--ds-blue);
+      background: var(--ds-surface);
+    }
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .customer-name {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--ds-text);
+    }
+    .total-count {
+      font-size: 12px;
+      color: var(--ds-text-subtlest);
+      font-weight: 500;
+    }
+    .counts-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .count-pill {
+      background: var(--ds-surface-sunken);
+      border-radius: 3px;
+      padding: 6px 8px;
+      text-align: center;
+    }
+    .count-num {
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 20px;
+    }
+    .count-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      margin-top: 2px;
+    }
+    .c-ontrack { color: var(--ds-inprog-text); }
+    .c-atrisk { color: var(--ds-yellow-text); }
+    .c-broken { color: var(--ds-red-text); }
+    .c-kept { color: var(--ds-green-text); }
+
+    /* Filters Bar */
+    .filters-bar {
+      background: var(--ds-surface);
+      border: 1px solid var(--ds-border);
+      border-radius: 4px 4px 0 0;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .filters-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+    .filter-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .filter-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ds-text-subtle);
+    }
+    select {
+      height: 32px;
+      padding: 0 8px;
+      border-radius: 3px;
+      border: 2px solid var(--ds-border);
+      background: var(--ds-surface);
+      color: var(--ds-text);
+      font-family: inherit;
+      font-size: 13px;
+    }
+    select:focus {
+      outline: none;
+      border-color: var(--ds-blue);
+    }
+    .checkbox-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 32px;
+      padding: 0 10px;
+      border-radius: 3px;
+      border: 1px solid var(--ds-border);
+      background: var(--ds-surface-sunken);
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 500;
+      user-select: none;
+    }
+    .results-meta {
+      font-size: 12px;
+      color: var(--ds-text-subtlest);
+    }
+
+    /* DynamicTable */
+    .table-wrap {
+      background: var(--ds-surface);
+      border: 1px solid var(--ds-border);
+      border-top: none;
+      border-radius: 0 0 4px 4px;
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+    thead th {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ds-text-subtle);
+      padding: 10px 16px;
+      border-bottom: 2px solid var(--ds-border);
+      background: var(--ds-surface);
+      white-space: nowrap;
+    }
+    tbody tr {
+      border-bottom: 1px solid var(--ds-border);
+      transition: background 0.1s ease;
+    }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: var(--ds-surface-hovered); }
+    tbody td {
+      padding: 12px 16px;
+      vertical-align: top;
+    }
+    .promise-title {
+      font-weight: 600;
+      color: var(--ds-blue-text);
+    }
+    .issue-tag {
+      display: inline-block;
+      margin-top: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ds-text-subtle);
+      background: var(--ds-surface-sunken);
+      border: 1px solid var(--ds-border);
+      border-radius: 3px;
+      padding: 1px 6px;
+    }
+    .owner-cell {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+    .mini-avatar {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #44546f;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .risk-text {
+      color: var(--ds-text-subtle);
+      font-size: 13px;
+      max-width: 300px;
+    }
+    .risk-none {
+      color: var(--ds-text-subtlest);
+    }
+
+    /* Atlaskit Lozenges */
+    .lozenge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 6px;
+      border-radius: 3px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+    .loz-ontrack { background: var(--ds-inprog-bg); color: var(--ds-inprog-text); }
+    .loz-atrisk { background: var(--ds-yellow-bg); color: var(--ds-yellow-text); }
+    .loz-broken { background: var(--ds-red-bg); color: var(--ds-red-text); }
+    .loz-kept { background: var(--ds-green-bg); color: var(--ds-green-text); }
+
+    @media (max-width: 900px) {
+      .cards-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topnav">
+    <div class="topnav-left">
+      <div class="brand">
+        <div class="brand-mark">PK</div>
+        <span>Jira · Promise Keeper</span>
+      </div>
+      <nav class="nav-links">
+        <a class="nav-link" href="#">Your work</a>
+        <a class="nav-link" href="#">Projects</a>
+        <a class="nav-link active" href="#">Promises</a>
+      </nav>
+    </div>
+    <div class="avatar" title="Alex Rivera (You)">AR</div>
+  </header>
+
+  <main class="container">
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Customer Promises</h1>
+        <p class="page-subtitle">Track commitments made to customers against live Jira delivery work.</p>
+      </div>
+      <div class="header-actions">
+        <button class="btn btn-subtle" type="button">Scan now</button>
+        <button class="btn btn-primary" type="button">+ New promise</button>
+      </div>
+    </div>
+
+    <!-- Customer Cards -->
+    <section class="cards-grid" id="customer-cards">
+      <div class="customer-card" data-customer="Acme Corp">
+        <div class="card-top">
+          <span class="customer-name">Acme Corp</span>
+          <span class="total-count">2 promises</span>
+        </div>
+        <div class="counts-row">
+          <div class="count-pill"><div class="count-num c-ontrack">1</div><div class="count-label c-ontrack">On track</div></div>
+          <div class="count-pill"><div class="count-num c-atrisk">1</div><div class="count-label c-atrisk">At risk</div></div>
+          <div class="count-pill"><div class="count-num c-broken">0</div><div class="count-label c-broken">Broken</div></div>
+          <div class="count-pill"><div class="count-num c-kept">0</div><div class="count-label c-kept">Kept</div></div>
+        </div>
+      </div>
+
+      <div class="customer-card" data-customer="Globex">
+        <div class="card-top">
+          <span class="customer-name">Globex</span>
+          <span class="total-count">2 promises</span>
+        </div>
+        <div class="counts-row">
+          <div class="count-pill"><div class="count-num c-ontrack">1</div><div class="count-label c-ontrack">On track</div></div>
+          <div class="count-pill"><div class="count-num c-atrisk">0</div><div class="count-label c-atrisk">At risk</div></div>
+          <div class="count-pill"><div class="count-num c-broken">1</div><div class="count-label c-broken">Broken</div></div>
+          <div class="count-pill"><div class="count-num c-kept">0</div><div class="count-label c-kept">Kept</div></div>
+        </div>
+      </div>
+
+      <div class="customer-card" data-customer="Initech">
+        <div class="card-top">
+          <span class="customer-name">Initech</span>
+          <span class="total-count">1 promise</span>
+        </div>
+        <div class="counts-row">
+          <div class="count-pill"><div class="count-num c-ontrack">0</div><div class="count-label c-ontrack">On track</div></div>
+          <div class="count-pill"><div class="count-num c-atrisk">0</div><div class="count-label c-atrisk">At risk</div></div>
+          <div class="count-pill"><div class="count-num c-broken">0</div><div class="count-label c-broken">Broken</div></div>
+          <div class="count-pill"><div class="count-num c-kept">1</div><div class="count-label c-kept">Kept</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Filters Bar -->
+    <section class="filters-bar">
+      <div class="filters-left">
+        <div class="filter-group">
+          <label class="filter-label" for="customer-filter">Customer</label>
+          <select id="customer-filter">
+            <option value="">All customers</option>
+            <option value="Acme Corp">Acme Corp</option>
+            <option value="Globex">Globex</option>
+            <option value="Initech">Initech</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label class="filter-label" for="status-filter">Status</label>
+          <select id="status-filter">
+            <option value="">All statuses</option>
+            <option value="ON_TRACK">On track</option>
+            <option value="AT_RISK">At risk</option>
+            <option value="BROKEN">Broken</option>
+            <option value="KEPT">Kept</option>
+          </select>
+        </div>
+        <label class="checkbox-pill">
+          <input type="checkbox" id="only-mine" />
+          <span>Only mine (Alex Rivera)</span>
+        </label>
+      </div>
+      <div class="results-meta" id="results-meta">Showing 5 promises</div>
+    </section>
+
+    <!-- Promises Table -->
+    <section class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Title</th>
+            <th>Customer</th>
+            <th>Owner</th>
+            <th>Due date</th>
+            <th>Status</th>
+            <th>Risk reason</th>
+          </tr>
+        </thead>
+        <tbody id="promises-tbody"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script>
+    const PROMISES = [
+      {
+        title: "CSV export",
+        issue: "SHOP-42",
+        customer: "Acme Corp",
+        owner: "Alex Rivera",
+        initials: "AR",
+        mine: true,
+        dueDate: "2027-01-15",
+        status: "AT_RISK",
+        riskReason: "SHOP-42 moved to Sprint 9, ending after the due date"
+      },
+      {
+        title: "SAML SSO support",
+        issue: "SHOP-58",
+        customer: "Acme Corp",
+        owner: "Alex Rivera",
+        initials: "AR",
+        mine: true,
+        dueDate: "2027-01-28",
+        status: "ON_TRACK",
+        riskReason: ""
+      },
+      {
+        title: "Webhook retry improvements",
+        issue: "SHOP-61",
+        customer: "Globex",
+        owner: "Jordan Lee",
+        initials: "JL",
+        mine: false,
+        dueDate: "2026-12-10",
+        status: "BROKEN",
+        riskReason: "Due date passed while SHOP-61 is still To Do"
+      },
+      {
+        title: "Custom invoice branding",
+        issue: "SHOP-64",
+        customer: "Globex",
+        owner: "Alex Rivera",
+        initials: "AR",
+        mine: true,
+        dueDate: "2027-02-05",
+        status: "ON_TRACK",
+        riskReason: ""
+      },
+      {
+        title: "Audit log retention controls",
+        issue: "SHOP-33",
+        customer: "Initech",
+        owner: "Jordan Lee",
+        initials: "JL",
+        mine: false,
+        dueDate: "2026-12-06",
+        status: "KEPT",
+        riskReason: ""
+      }
+    ];
+
+    const STATUS_MAP = {
+      ON_TRACK: { label: "On track", cls: "loz-ontrack" },
+      AT_RISK: { label: "At risk", cls: "loz-atrisk" },
+      BROKEN: { label: "Broken", cls: "loz-broken" },
+      KEPT: { label: "Kept", cls: "loz-kept" }
+    };
+
+    const customerSel = document.getElementById("customer-filter");
+    const statusSel = document.getElementById("status-filter");
+    const onlyMineChk = document.getElementById("only-mine");
+    const tbody = document.getElementById("promises-tbody");
+    const meta = document.getElementById("results-meta");
+    const cards = document.querySelectorAll(".customer-card");
+
+    function render() {
+      const cust = customerSel.value;
+      const stat = statusSel.value;
+      const mine = onlyMineChk.checked;
+
+      cards.forEach((c) => {
+        c.classList.toggle("selected", cust && c.dataset.customer === cust);
+      });
+
+      const filtered = PROMISES.filter((p) => {
+        if (cust && p.customer !== cust) return false;
+        if (stat && p.status !== stat) return false;
+        if (mine && !p.mine) return false;
+        return true;
+      });
+
+      meta.textContent = `Showing ${filtered.length} promise${filtered.length === 1 ? "" : "s"}`;
+
+      tbody.innerHTML = filtered.map((p) => {
+        const s = STATUS_MAP[p.status];
+        return `
+          <tr>
+            <td>
+              <div class="promise-title">${p.title}</div>
+              <span class="issue-tag">${p.issue}</span>
+            </td>
+            <td>${p.customer}</td>
+            <td>
+              <div class="owner-cell">
+                <span class="mini-avatar">${p.initials}</span>
+                <span>${p.owner}</span>
+              </div>
+            </td>
+            <td style="white-space:nowrap;">${p.dueDate}</td>
+            <td><span class="lozenge ${s.cls}">${s.label}</span></td>
+            <td>${p.riskReason ? `<span class="risk-text">${p.riskReason}</span>` : `<span class="risk-none">—</span>`}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    cards.forEach((card) => {
+      card.addEventListener("click", () => {
+        const clicked = card.dataset.customer;
+        customerSel.value = customerSel.value === clicked ? "" : clicked;
+        render();
+      });
+    });
+
+    customerSel.addEventListener("change", render);
+    statusSel.addEventListener("change", render);
+    onlyMineChk.addEventListener("change", render);
+
+    render();
+  </script>
+</body>
+</html>
