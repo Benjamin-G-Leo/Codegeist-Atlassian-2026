@@ -1,0 +1,19 @@
+{
+  "name": "promise-keeper",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Promise Keeper: track promises made to customers and the Jira work that delivers them (Codegeist 2026)",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "lint": "forge lint"
+  },
+  "dependencies": {
+    "@forge/api": "*",
+    "@forge/kvs": "*",
+    "@forge/resolver": "*"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.6.0"
+  }
+}
