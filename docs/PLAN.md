@@ -170,7 +170,7 @@ Human assigns issue #14 → tells their agent "work on #14"
 ## 6. Risks & fallbacks
 | Risk | Fallback |
 |---|---|
-| Teamwork Graph access not granted in time | Feature flag off; `available: false` in contract; still compete for Rovo + MCP |
-| External MCP access unavailable | Show `rovo:mcp` tools via Rovo chat; explain in video |
+| Teamwork Graph (Preview, checked 15 Dec): no opt-in needed, but **asUser only**, read-only `read:graph:<object>:<product>` scopes, org admin must approve install, no keyword search (curated queries take an issue ARI; max 25 results). A missing scope returns empty results, not an error | Use curated `jiraWorkItemHierarchy` (blockers / linked / parent) + linked PRs per linked issue for "Related context"; if empty or failing, `available: false` and the section hides |
+| `rovo:mcp` (Preview, checked 15 Dec): manifest module exposing our actions as tools; endpoint `https://mcp.atlassian.com/forge/<appId>`, OAuth 2.1. **Off by default:** a site admin enables it in Admin → Apps → Sites → *site* → Connected apps | Ben enables it on the demo site; if blocked, show the same actions in Rovo chat and explain in the video |
 | Agents produce conflicting code | Folder ownership + contract-only PRs; humans merge |
 | Running out of time | Cut: TWG connector → external MCP demo → Marketplace. Never cut: dashboard, risk scan, agent, video |
