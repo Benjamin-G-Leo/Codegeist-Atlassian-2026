@@ -22,6 +22,7 @@ Built for **[Atlassian Codegeist 2026](https://codegeist.devpost.com/)**, catego
 ## Contents
 
 - [What it does](#what-it-does)
+- [Screenshots](#screenshots)
 - [How it works](#how-it-works)
 - [The risk rules](#the-risk-rules)
 - [Try it](#try-it)
@@ -46,6 +47,41 @@ Built for **[Atlassian Codegeist 2026](https://codegeist.devpost.com/)**, catego
 | **MCP server** | The same tools (find promises, risk report, log a promise) for any MCP client, such as Claude, at `https://mcp.atlassian.com/forge/92a1f1fb-2441-4146-9c46-698fd29ecdc3`. |
 
 Promise statuses: **On track** · **At risk** · **Broken** · **Kept** (only a person marks a promise kept).
+
+---
+
+## Screenshots
+
+All taken on the production install with the demo data (16 Dec 2026).
+
+**Promises dashboard**: every promise by customer, with status, due-date hints and the reason it's at risk.
+
+![Promises dashboard](docs/demo/screenshots/01-dashboard.jpg)
+
+**Promise details**: why it's at risk, and the linked Jira work with the late sprint highlighted.
+
+![Promise details](docs/demo/screenshots/02-promise-detail.jpg)
+
+**Related context and history**: Teamwork Graph finds that SHOP-4 is blocked by SHOP-3; the timeline shows when the
+hourly scan flagged the promise.
+
+![Related context and history](docs/demo/screenshots/03-related-context.jpg)
+
+**Issue panel**: on SHOP-4, engineers see which customer promise depends on it before they move it.
+
+![Issue panel on a Jira issue](docs/demo/screenshots/04-issue-panel.jpg)
+
+**Rovo agent**: "Which customer promises are at risk or broken right now?" The dashboard beside it switches to cards
+when there isn't room for the table.
+
+![Rovo agent risk report](docs/demo/screenshots/06-rovo-agent.jpg)
+
+<details>
+<summary>Narrow layout on its own</summary>
+
+![Dashboard as cards on a narrow screen](docs/demo/screenshots/05-narrow-cards.jpg)
+
+</details>
 
 ---
 
@@ -217,7 +253,7 @@ AGENTS.md                  rules for the AI agents working on this repo
 | 0 · Setup | Plan, agent rules, contract, Forge app, demo site, dev space | ✅ done (14 Dec) |
 | 1 · Core MVP | Promise storage + 7 resolvers · live Jira data + issue search · demo data · dashboard (cards, filters, table) · log/edit form · detail view · issue panel | ✅ done (15 Dec) |
 | 2 · Intelligence | Risk engine + hourly scan + @owner comments · Rovo agent (log from notes, find, risk report, draft update) · Teamwork Graph related context · slipped-promises banner · agent write-up + video script | ✅ done (15 Dec) |
-| 3 · Bonus & release | MCP server (`rovo:mcp`) · Runs on Atlassian eligibility · privacy/terms · production deploy + install on the demo site · sharing link | ✅ deployed; MCP client test in progress |
+| 3 · Bonus & release | MCP server (`rovo:mcp`) · Runs on Atlassian eligibility · privacy/terms · production deploy + install on the demo site · sharing link · polish (narrow screens, error and empty states) · screenshots | ✅ deployed; MCP client sign-in blocked (see below) |
 
 Verified on the demo site: moving SHOP-1 to a later sprint and scanning flips *CSV export* to **At risk** and posts
 *"@owner … is now At risk. SHOP-1 is planned for SHOP Sprint 3, which ends 25 Jan 2027, after the promised
@@ -226,8 +262,9 @@ Verified on the demo site: moving SHOP-1 to a later sprint and scanning flips *C
 ## What's next
 
 - [ ] MCP: connect an external client (Claude) to the production install and answer "What did we promise Acme Corp?"
-- [ ] Polish: dark-mode pass, narrow-screen table layout, empty/error states review
-- [ ] Architecture diagram image + screenshots for Devpost
+  (blocked: Atlassian's consent page shows no site to choose; retrying, see [`docs/RELEASE.md`](docs/RELEASE.md) §6)
+- [x] Polish: dark mode, narrow-screen layout, empty/error states (16 Dec)
+- [x] Screenshots (above); the architecture diagram is the one in [How it works](#how-it-works)
 - [ ] Record the video (≤ 5 min) from [`docs/demo/script.md`](docs/demo/script.md)
 - [ ] Devpost submission with the install link, by **22 Dec 2026, 12:00 PM PT**
 
