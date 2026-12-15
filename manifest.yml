@@ -15,9 +15,17 @@ modules:
         function: resolver
       title: Customer promises
       icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+  # Dev-only demo data loader (issue #10). Refuses to run unless SEED_ENABLED=true in that environment.
+  webtrigger:
+    - key: seed-demo
+      function: seed
+      response:
+        type: dynamic
   function:
     - key: resolver
       handler: index.handler
+    - key: seed
+      handler: seed.handler
 resources:
   # Built by the frontend (npm run build inside each static app)
   - key: dashboard
@@ -29,6 +37,15 @@ permissions:
     - storage:app
     - read:jira-work
     - read:jira-user
+    - write:jira-work
+    - read:board-scope:jira-software
+    - read:sprint:jira-software
+    - write:sprint:jira-software
+    - read:project:jira
+  # Atlaskit components inject their styles at runtime; Forge's CSP blocks that without this.
+  content:
+    styles:
+      - unsafe-inline
 app:
   runtime:
     name: nodejs24.x
