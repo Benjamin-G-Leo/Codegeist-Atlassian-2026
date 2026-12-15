@@ -8,6 +8,7 @@ import { STATUS_META, STATUS_ORDER, daysUntil, formatDate } from '../status';
 interface Props {
   promises: CustomerPromise[];
   busyId?: string;
+  onOpen: (p: CustomerPromise) => void;
   onEdit: (p: CustomerPromise) => void;
   onMarkKept: (p: CustomerPromise) => void;
 }
@@ -32,7 +33,7 @@ function dueHint(p: CustomerPromise): { text: string; urgent: boolean } | undefi
   return { text: `in ${d} day${d === 1 ? '' : 's'}`, urgent: d <= 7 };
 }
 
-export function PromiseTable({ promises, busyId, onEdit, onMarkKept }: Props) {
+export function PromiseTable({ promises, busyId, onOpen, onEdit, onMarkKept }: Props) {
   const subtle = { fontSize: 12, color: token('color.text.subtle', '#44546F'), marginTop: token('space.050', '4px') };
 
   const rows = promises.map((p) => {
@@ -45,7 +46,18 @@ export function PromiseTable({ promises, busyId, onEdit, onMarkKept }: Props) {
           key: p.title.toLowerCase(),
           content: (
             <div>
-              <div style={{ fontWeight: 500 }}>{p.title}</div>
+              <button
+                type="button"
+                onClick={() => onOpen(p)}
+                style={{
+                  all: 'unset',
+                  cursor: 'pointer',
+                  fontWeight: 500,
+                  color: token('color.link', '#0C66E4'),
+                }}
+              >
+                {p.title}
+              </button>
               {p.riskReason && p.status !== 'KEPT' ? <div style={subtle}>{p.riskReason}</div> : null}
             </div>
           ),

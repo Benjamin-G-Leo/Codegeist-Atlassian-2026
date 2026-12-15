@@ -10,6 +10,7 @@ import { getCurrentAccountId } from './context';
 import type { CustomerPromise } from './types';
 import { CustomerCards, type CustomerSummary } from './components/CustomerCards';
 import { Filters, type FilterState } from './components/Filters';
+import { PromiseDetailModal } from './components/PromiseDetailModal';
 import { PromiseFormModal } from './components/PromiseFormModal';
 import { PromiseTable } from './components/PromiseTable';
 
@@ -26,6 +27,7 @@ export function App() {
   const [scanning, setScanning] = useState(false);
   const [busyId, setBusyId] = useState<string>();
   const [form, setForm] = useState<FormState>({ open: false });
+  const [detailId, setDetailId] = useState<string>();
 
   // Load everything once; filters apply in the browser so switching them is instant.
   const load = useCallback(async () => {
@@ -178,11 +180,26 @@ export function App() {
           <PromiseTable
             promises={visible}
             busyId={busyId}
+            onOpen={(p) => setDetailId(p.id)}
             onEdit={(p) => setForm({ open: true, promise: p })}
             onMarkKept={handleMarkKept}
           />
         </>
       )}
+
+      <PromiseDetailModal
+        promiseId={detailId}
+        busy={busyId !== undefined && busyId === detailId}
+        onClose={() => setDetailId(undefined)}
+        onEdit={(p) => {
+          setDetailId(undefined);
+          setForm({ open: true, promise: p });
+        }}
+        onMarkKept={async (p) => {
+          await handleMarkKept(p);
+          setDetailId(undefined);
+        }}
+      />
 
       <PromiseFormModal
         isOpen={form.open}

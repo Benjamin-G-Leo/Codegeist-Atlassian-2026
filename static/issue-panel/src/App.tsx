@@ -1,36 +1,33 @@
 import { useCallback, useEffect, useState } from 'react';
-import { view } from '@forge/bridge';
+import { router, view } from '@forge/bridge';
 import Button from '@atlaskit/button/new';
-import DynamicTable from '@atlaskit/dynamic-table';
 import EmptyState from '@atlaskit/empty-state';
 import Lozenge from '@atlaskit/lozenge';
-import type { ThemeAppearance } from '@atlaskit/lozenge';
 import Spinner from '@atlaskit/spinner';
 import { token } from '@atlaskit/tokens';
 import { getPromisesForIssue } from './api';
-import type { CustomerPromise, PromiseStatus } from './types';
+import type { CustomerPromise } from './types';
+import { STATUS_META, STATUS_ORDER, daysUntil, formatDate } from './status';
 
 const USE_MOCKS = import.meta.env.VITE_USE_MOCKS === 'true';
 
-const STATUS_META: Record<PromiseStatus, { label: string; appearance: ThemeAppearance }> = {
-  ON_TRACK: { label: 'On track', appearance: 'inprogress' },
-  AT_RISK: { label: 'At risk', appearance: 'moved' },
-  BROKEN: { label: 'Broken', appearance: 'removed' },
-  KEPT: { label: 'Kept', appearance: 'success' },
-};
+/** The Promises dashboard lives at /jira/apps/<appId>/<environmentId>; both ids are in our localId. */
+function dashboardPath(localId?: string): string | undefined {
+  const m = localId?.match(/extension\/([0-9a-f-]{36})\/([0-9a-f-]{36})/i);
+  return m ? `/jira/apps/${m[1]}/${m[2]}` : undefined;
+}
 
-const TABLE_HEAD = {
-  cells: [
-    { key: 'title', content: 'Promise' },
-    { key: 'customer', content: 'Customer' },
-    { key: 'status', content: 'Status' },
-    { key: 'dueDate', content: 'Due date' },
-    { key: 'owner', content: 'Owner' },
-  ],
-};
+function dueText(p: CustomerPromise): { text: string; urgent: boolean } {
+  if (p.status === 'KEPT') return { text: `Kept · was due ${formatDate(p.dueDate)}`, urgent: false };
+  const d = daysUntil(p.dueDate);
+  if (d < 0) return { text: `Due ${formatDate(p.dueDate)} · ${-d} days overdue`, urgent: true };
+  if (d === 0) return { text: 'Due today', urgent: true };
+  return { text: `Due ${formatDate(p.dueDate)} · in ${d} days`, urgent: d <= 7 };
+}
 
 export function App() {
   const [issueKey, setIssueKey] = useState<string>(USE_MOCKS ? 'SHOP-42' : '');
+  const [dashboard, setDashboard] = useState<string>();
   const [promises, setPromises] = useState<CustomerPromise[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -40,7 +37,8 @@ export function App() {
     setError(null);
     try {
       const res = await getPromisesForIssue({ issueKey: key });
-      setPromises(res.promises);
+      const order = (s: CustomerPromise['status']) => STATUS_ORDER.indexOf(s);
+      setPromises([...res.promises].sort((a, b) => order(a.status) - order(b.status) || a.dueDate.localeCompare(b.dueDate)));
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load promises');
     } finally {
@@ -58,14 +56,11 @@ export function App() {
       try {
         const ctx = await view.getContext();
         const key = (ctx.extension as { issue?: { key?: string } })?.issue?.key ?? '';
-        if (!cancelled) {
-          setIssueKey(key);
-          if (key) {
-            await loadForIssue(key);
-          } else {
-            setLoading(false);
-          }
-        }
+        if (cancelled) return;
+        setIssueKey(key);
+        setDashboard(dashboardPath(ctx.localId));
+        if (key) await loadForIssue(key);
+        else setLoading(false);
       } catch (err) {
         if (!cancelled) {
           setError(err instanceof Error ? err.message : 'Failed to read Jira context');
@@ -79,69 +74,10 @@ export function App() {
     };
   }, [loadForIssue]);
 
-  const rows = promises.map((p) => {
-    const meta = STATUS_META[p.status];
-    return {
-      key: p.id,
-      cells: [
-        {
-          key: 'title',
-          content: (
-            <div>
-              <div style={{ fontWeight: 500 }}>{p.title}</div>
-              {p.riskReason ? (
-                <div
-                  style={{
-                    fontSize: '12px',
-                    color: token('color.text.subtle', '#626F86'),
-                    marginTop: token('space.050', '4px'),
-                  }}
-                >
-                  {p.riskReason}
-                </div>
-              ) : null}
-            </div>
-          ),
-        },
-        { key: 'customer', content: p.customer },
-        {
-          key: 'status',
-          content: <Lozenge appearance={meta.appearance}>{meta.label}</Lozenge>,
-        },
-        { key: 'dueDate', content: p.dueDate },
-        { key: 'owner', content: p.ownerName },
-      ],
-    };
-  });
+  const subtle = { fontSize: 12, color: token('color.text.subtle', '#44546F') };
 
   return (
-    <div
-      style={{
-        padding: token('space.200', '16px'),
-        backgroundColor: token('elevation.surface', '#FFFFFF'),
-        color: token('color.text', '#172B4D'),
-      }}
-    >
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          marginBottom: token('space.150', '12px'),
-        }}
-      >
-        <div style={{ fontWeight: 600 }}>
-          {promises.length === 1
-            ? `1 customer promise depends on ${issueKey || 'this issue'}`
-            : `${promises.length} customer promises depend on ${issueKey || 'this issue'}`}
-        </div>
-        {issueKey ? (
-          <Button appearance="subtle" onClick={() => void loadForIssue(issueKey)}>
-            Refresh
-          </Button>
-        ) : null}
-      </div>
-
+    <div style={{ padding: `${token('space.100', '8px')} 0`, color: token('color.text', '#172B4D') }}>
       {loading ? (
         <div style={{ display: 'flex', justifyContent: 'center', padding: token('space.300', '24px') }}>
           <Spinner size="medium" label="Loading linked promises" />
@@ -158,13 +94,55 @@ export function App() {
             ) : undefined
           }
         />
-      ) : promises.length === 0 ? (
-        <EmptyState
-          header="No customer promises linked"
-          description={`No customer promises currently depend on ${issueKey || 'this issue'}.`}
-        />
       ) : (
-        <DynamicTable head={TABLE_HEAD} rows={rows} />
+        <>
+          <div style={{ marginBottom: token('space.150', '12px') }}>
+            {promises.length === 0
+              ? `No customer promises depend on ${issueKey || 'this issue'}.`
+              : `${promises.length} customer promise${promises.length === 1 ? '' : 's'} depend${promises.length === 1 ? 's' : ''} on ${issueKey || 'this issue'}. Moving it can break ${promises.length === 1 ? 'it' : 'them'}.`}
+          </div>
+
+          <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
+            {promises.map((p) => {
+              const due = dueText(p);
+              return (
+                <li
+                  key={p.id}
+                  style={{
+                    padding: token('space.150', '12px'),
+                    marginBottom: token('space.100', '8px'),
+                    borderRadius: token('border.radius.200', '8px'),
+                    border: `1px solid ${token('color.border', '#091E4224')}`,
+                    backgroundColor: token('elevation.surface.raised', '#FFFFFF'),
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+                    <span style={{ fontWeight: 600 }}>{p.customer}</span>
+                    <Lozenge appearance={STATUS_META[p.status].appearance}>{STATUS_META[p.status].label}</Lozenge>
+                  </div>
+                  <div style={{ margin: `${token('space.050', '4px')} 0` }}>{p.title}</div>
+                  <div style={{ ...subtle, color: due.urgent ? token('color.text.warning', '#A54800') : subtle.color }}>
+                    {due.text} · {p.ownerName}
+                  </div>
+                  {p.riskReason && p.status !== 'KEPT' ? <div style={{ ...subtle, marginTop: 4 }}>{p.riskReason}</div> : null}
+                </li>
+              );
+            })}
+          </ul>
+
+          <div style={{ display: 'flex', gap: token('space.100', '8px') }}>
+            {dashboard ? (
+              <Button appearance="subtle" spacing="compact" onClick={() => void router.navigate(dashboard)}>
+                Open Promises dashboard
+              </Button>
+            ) : null}
+            {issueKey ? (
+              <Button appearance="subtle" spacing="compact" onClick={() => void loadForIssue(issueKey)}>
+                Refresh
+              </Button>
+            ) : null}
+          </div>
+        </>
       )}
     </div>
   );
