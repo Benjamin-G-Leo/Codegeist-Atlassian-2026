@@ -9,6 +9,14 @@ It records promises made to customers, links them to the Jira work that delivers
 and warns the promise owner before a promise breaks. Full plan: [`docs/PLAN.md`](docs/PLAN.md).
 **Deadline: 22 Dec 2026, 12:00 PM PT.** Prefer working and simple over clever.
 
+## ⚠️ Solo mode (active from 15 Dec 2026 until the friend is back)
+The friend is travelling. Until this section is removed:
+- **Claude Code also owns the friend's area** (`static/**`, `docs/demo/**`, `README.md`) and works on issues assigned to either human.
+- Contract changes may be made with **Ben's** approval alone; tag `@potatoinmilkyway-netizen` in the PR so they see it on return.
+- Reviews: Claude self-reviews against this file and the contract, Ben reviews and **merges**. Agents still never merge or push to `main`.
+- `main` stays without a "1 approval required" rule while solo (Ben can't approve his own PRs). Turn it on when the friend is back.
+- When the friend returns: they (and Gemini) read `git log` since 15 Dec and `docs/PLAN.md` §0, then take back `static/**` and the demo.
+
 ## Who owns what
 | Area | Owner (human + agent) | Paths |
 |---|---|---|

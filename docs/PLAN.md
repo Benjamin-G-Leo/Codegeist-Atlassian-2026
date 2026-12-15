@@ -8,6 +8,30 @@
 
 ---
 
+## 0. Solo mode (from Tue 15 Dec) — Ben + Claude do both parts
+
+The friend is travelling. Ben + Claude now build backend **and** frontend. Same scope, same order; the critical path is
+"backend works → screens use it → risk scan → Rovo agent → video". Each day ends with something deployed to the dev site.
+
+| Day | Backend (was Ben) | Frontend / demo (was friend) | End-of-day check |
+|---|---|---|---|
+| **Tue 15** | #7 storage + CRUD resolvers · #9 wire real builds, deploy · #4 Rovo/TWG/MCP check | Housekeeping: close #2, #5, #6 | Create/list promises via resolvers on the dev site |
+| **Wed 16** | #8 live Jira data + `searchIssues` · #10 seed script | #11 dashboard (customer groups, filters) · #12 new/edit promise modal | Seeded site; dashboard shows real promises |
+| **Thu 17** | Risk engine + hourly `scheduledTrigger` + `scanNow` + @owner comment | #13 drawer + issue panel, switch mocks → `invoke` | **Phase 1 exit** + a slipped sprint flips a promise to *At risk* |
+| **Fri 18** | `rovo:agent` + actions (log, find, risk report, draft update) | Risk reasons, history timeline, at-risk banner · agent prompt text | Agent logs and finds promises in Rovo chat |
+| **Sat 19** | Teamwork Graph `getRelatedContext` (if #4 says yes) · `rovo:mcp` | "Related context" section · empty/loading/error states, dark mode pass | MCP client can ask "What did we promise Acme?" |
+| **Sun 20** | Permission checks, log cleanup, **production deploy** on a clean site, distribution link | Copy pass, screenshots, architecture diagram, README | Fresh install from the link works end to end |
+| **Mon 21** | Requirements + bonus write-ups | **Ben records the video** from the demo script; YouTube public; Devpost draft | Devpost filled in |
+| **Tue 22** | Buffer, bug fixes only | — | **Submit by 09:00 PT** |
+
+**If time runs short, cut in this order:** TWG connector → external MCP demo → Marketplace → TWG related context.
+Never cut: dashboard, issue panel, risk scan, Rovo agent, video.
+
+**When the friend is back:** they take the demo script, video edit, Devpost copy and UI polish (§3 Phase 3–4 rows),
+and review open frontend PRs. Remove the "Solo mode" section from `AGENTS.md` and turn on branch protection.
+
+---
+
 ## 1. The product
 
 Sales, customer-success and support people make promises to customers ("SSO ships by March"). The work lives in Jira; the promise lives in someone's head, a CRM note or a Confluence page. **Promise Keeper** records every promise (who, what, by when, which customer), links it to the Jira work that delivers it, watches that work on a schedule, and warns the owner *before* the customer notices a slip — with a drafted customer update ready to send.
