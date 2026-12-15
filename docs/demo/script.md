@@ -5,12 +5,10 @@ Voiceover (🎙) is written to be read at a calm pace; trim words, not pauses.
 
 ## Before you record (10 min)
 
-1. **Reset the data:** run the seed (see the PR for #10). This restores 6 promises, puts SHOP-1 back in
-   **SHOP Sprint 1** and links SHOP-3 → blocks → SHOP-4.
-   ```
-   forge webtrigger create -f seed-demo -s one-atlas-zgpl.atlassian.net -p jira -e development
-   curl -X POST <url>        # treat the URL as a secret
-   ```
+1. **Reset the data:** Apps → **Promises** → purple **Demo mode** bar → **Reset demo data**. This restores 6 promises,
+   puts SHOP-1 back in **SHOP Sprint 1** and links SHOP-3 → blocks → SHOP-4. (The bar only shows where
+   `SEED_ENABLED` is on; see [`docs/RELEASE.md`](../RELEASE.md).) Crop the bar out of the recording, or reload after
+   resetting and record while it's scrolled away.
 2. **Open the dashboard once** (Apps → Promises), then close it. This resets "since you last looked", so the banner
    in scene 4 shows only the new slip.
 3. **Delete demo leftovers:** if Umbrella Inc / Globex webhook promises exist from a rehearsal, re-run the seed.

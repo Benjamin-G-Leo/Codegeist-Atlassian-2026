@@ -1,6 +1,7 @@
 import Resolver from '@forge/resolver';
 import { log } from './lib/log';
 import { registerPromiseResolvers } from './resolvers/promises';
+import { runSeed } from './seed';
 
 /**
  * Single resolver shared by the dashboard and the issue panel.
@@ -15,5 +16,23 @@ resolver.define('ping', () => {
 });
 
 registerPromiseResolvers(resolver);
+
+// Demo-data loader: only where the SEED_ENABLED variable is "true" (never left on in production).
+const seedEnabled = () => process.env.SEED_ENABLED === 'true';
+
+resolver.define('getAppInfo', () => ({ seedEnabled: seedEnabled() }));
+
+resolver.define('seedDemo', async () => {
+  if (!seedEnabled()) throw new Error('Loading demo data is turned off in this environment.');
+  try {
+    const result = await runSeed();
+    log('seed.done', result);
+    return { ok: true as const, promises: result.promises as number };
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    log('seed.failed', { message });
+    throw new Error(`Demo data failed: ${message}`);
+  }
+});
 
 export const handler = resolver.getDefinitions();
