@@ -59,6 +59,33 @@ export function App() {
     [promises, filters, accountId],
   );
 
+  // Promises the scan moved to At risk / Broken since this person last looked (or in the last 24 h).
+  const [lastSeen] = useState<string>(() => {
+    const fallback = new Date(Date.now() - 86_400_000).toISOString();
+    try {
+      return window.localStorage.getItem('pk.lastSeen') ?? fallback;
+    } catch {
+      return fallback;
+    }
+  });
+  useEffect(() => {
+    try {
+      window.localStorage.setItem('pk.lastSeen', new Date().toISOString());
+    } catch {
+      // storage may be blocked in the iframe; the 24 h fallback still works
+    }
+  }, []);
+  const newlyWorse = useMemo(
+    () =>
+      promises.filter(
+        (p) =>
+          (p.status === 'AT_RISK' || p.status === 'BROKEN') &&
+          p.history.some((h) => h.by === 'scan' && h.to === p.status && h.at > lastSeen),
+      ),
+    [promises, lastSeen],
+  );
+  const [bannerDismissed, setBannerDismissed] = useState(false);
+
   const needsAttention = promises.filter((p) => p.status === 'AT_RISK' || p.status === 'BROKEN').length;
 
   const handleScan = async () => {
@@ -136,6 +163,35 @@ export function App() {
           </Button>
         </div>
       </div>
+
+      {!loading && !bannerDismissed && newlyWorse.length ? (
+        <div style={{ marginBottom: token('space.200', '16px') }}>
+          <SectionMessage
+            appearance="warning"
+            title={`${newlyWorse.length} promise${newlyWorse.length === 1 ? '' : 's'} slipped since you last looked`}
+            actions={[
+              <SectionMessageAction key="dismiss" onClick={() => setBannerDismissed(true)}>
+                Dismiss
+              </SectionMessageAction>,
+            ]}
+          >
+            <ul style={{ margin: 0, paddingLeft: token('space.250', '20px') }}>
+              {newlyWorse.map((p) => (
+                <li key={p.id}>
+                  <button
+                    type="button"
+                    onClick={() => setDetailId(p.id)}
+                    style={{ all: 'unset', cursor: 'pointer', color: token('color.link', '#0C66E4') }}
+                  >
+                    {p.customer}: {p.title}
+                  </button>{' '}
+                  ({p.status === 'BROKEN' ? 'broken' : 'at risk'})
+                </li>
+              ))}
+            </ul>
+          </SectionMessage>
+        </div>
+      ) : null}
 
       {notice ? (
         <div style={{ marginBottom: token('space.200', '16px') }}>

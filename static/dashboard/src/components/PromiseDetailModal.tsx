@@ -6,8 +6,8 @@ import SectionMessage from '@atlaskit/section-message';
 import Spinner from '@atlaskit/spinner';
 import { token } from '@atlaskit/tokens';
 import { router } from '@forge/bridge';
-import { getPromise } from '../api';
-import type { CustomerPromise, HistoryEntry, LinkedIssue, PromiseWithIssues } from '../types';
+import { getPromise, getRelatedContext } from '../api';
+import type { CustomerPromise, HistoryEntry, LinkedIssue, PromiseWithIssues, RelatedItem } from '../types';
 import { STATUS_META, daysUntil, formatDate } from '../status';
 
 const USE_MOCKS = import.meta.env.VITE_USE_MOCKS === 'true';
@@ -162,6 +162,59 @@ function Timeline({ history }: { history: HistoryEntry[] }) {
   );
 }
 
+/** Related work from Teamwork Graph. Hidden entirely when the graph isn't available. */
+function RelatedContext({ promiseId }: { promiseId: string }) {
+  const [state, setState] = useState<{ items: RelatedItem[]; available: boolean } | 'loading'>('loading');
+
+  useEffect(() => {
+    let cancelled = false;
+    setState('loading');
+    getRelatedContext({ id: promiseId }).then(
+      (res) => !cancelled && setState(res),
+      () => !cancelled && setState({ items: [], available: false }),
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [promiseId]);
+
+  if (state !== 'loading' && !state.available) return null;
+  return (
+    <>
+      <SectionTitle>Related context</SectionTitle>
+      <p style={{ fontSize: 12, color: token('color.text.subtle', '#44546F'), margin: `0 0 ${token('space.100', '8px')}` }}>
+        Found through Atlassian's Teamwork Graph: work that can hold this promise up.
+      </p>
+      {state === 'loading' ? (
+        <Spinner size="small" label="Loading related context" />
+      ) : state.items.length === 0 ? (
+        <p style={{ color: token('color.text.subtle', '#44546F') }}>Nothing else is connected to the linked work.</p>
+      ) : (
+        <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
+          {state.items.map((item) => (
+            <li
+              key={item.url}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: token('space.100', '8px'),
+                padding: `${token('space.075', '6px')} 0`,
+                borderBottom: `1px solid ${token('color.border', '#091E4224')}`,
+              }}
+            >
+              <Button appearance="subtle" spacing="compact" onClick={() => openIssue(item.url)}>
+                {item.title}
+              </Button>
+              <Lozenge appearance={item.why.startsWith('Blocks') ? 'removed' : 'default'}>{item.why}</Lozenge>
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
+  );
+}
+
 export function PromiseDetailModal({ promiseId, busy, onClose, onEdit, onMarkKept }: Props) {
   const [promise, setPromise] = useState<PromiseWithIssues>();
   const [error, setError] = useState<string>();
@@ -268,6 +321,8 @@ export function PromiseDetailModal({ promiseId, busy, onClose, onEdit, onMarkKep
                     {missing.join(', ')}: not found, or you don't have access.
                   </p>
                 ) : null}
+
+                <RelatedContext promiseId={promise.id} />
 
                 <SectionTitle>History</SectionTitle>
                 <Timeline history={promise.history} />
