@@ -22,7 +22,9 @@ export function App() {
   const [accountId, setAccountId] = useState<string>();
   const [filters, setFilters] = useState<FilterState>({ onlyMine: false });
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  // loadError replaces the page (nothing to show); actionError sits above the table that is still there.
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [scanning, setScanning] = useState(false);
   const [busyId, setBusyId] = useState<string>();
@@ -33,13 +35,13 @@ export function App() {
 
   // Load everything once; filters apply in the browser so switching them is instant.
   const load = useCallback(async () => {
-    setError(null);
+    setLoadError(null);
     try {
       const [p, c] = await Promise.all([listPromises(), listCustomers()]);
       setPromises(p.promises);
       setCustomers(c.customers);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to load promises');
+      setLoadError(err instanceof Error ? err.message : 'Failed to load promises');
     } finally {
       setLoading(false);
     }
@@ -94,6 +96,7 @@ export function App() {
   const handleScan = async () => {
     setScanning(true);
     setNotice(null);
+    setActionError(null);
     try {
       const res = await scanNow();
       setNotice(
@@ -103,7 +106,7 @@ export function App() {
       );
       await load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Scan failed');
+      setActionError(err instanceof Error ? err.message : 'Scan failed');
     } finally {
       setScanning(false);
     }
@@ -112,12 +115,13 @@ export function App() {
   const handleSeed = async () => {
     setSeeding(true);
     setNotice(null);
+    setActionError(null);
     try {
       const res = await seedDemo();
       setNotice(`Demo data reset: ${res.promises} promises for Acme Corp, Globex and Initech.`);
       await load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not load demo data');
+      setActionError(err instanceof Error ? err.message : 'Could not load demo data');
     } finally {
       setSeeding(false);
     }
@@ -125,12 +129,13 @@ export function App() {
 
   const handleMarkKept = async (p: CustomerPromise) => {
     setBusyId(p.id);
+    setActionError(null);
     try {
       await updatePromise({ id: p.id, patch: { status: 'KEPT' } });
       setNotice(`Marked "${p.title}" for ${p.customer} as kept.`);
       await load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not update the promise');
+      setActionError(err instanceof Error ? err.message : 'Could not update the promise');
     } finally {
       setBusyId(undefined);
     }
@@ -187,6 +192,7 @@ export function App() {
         <div
           style={{
             display: 'flex',
+            flexWrap: 'wrap',
             alignItems: 'center',
             justifyContent: 'space-between',
             gap: token('space.100', '8px'),
@@ -233,6 +239,18 @@ export function App() {
         </div>
       ) : null}
 
+      {actionError ? (
+        <div style={{ marginBottom: token('space.200', '16px') }}>
+          <SectionMessage
+            appearance="error"
+            title="That didn't work"
+            actions={[<SectionMessageAction key="dismiss" onClick={() => setActionError(null)}>Dismiss</SectionMessageAction>]}
+          >
+            {actionError}
+          </SectionMessage>
+        </div>
+      ) : null}
+
       {notice ? (
         <div style={{ marginBottom: token('space.200', '16px') }}>
           <SectionMessage appearance="success" actions={[<SectionMessageAction key="dismiss" onClick={() => setNotice(null)}>Dismiss</SectionMessageAction>]}>
@@ -245,10 +263,10 @@ export function App() {
         <div style={{ display: 'flex', justifyContent: 'center', padding: token('space.500', '40px') }}>
           <Spinner size="large" label="Loading promises" />
         </div>
-      ) : error ? (
+      ) : loadError ? (
         <EmptyState
           header="Unable to load promises"
-          description={error}
+          description={`${loadError} Check your connection and try again; if it keeps failing, the app may need to be reinstalled on this site.`}
           primaryAction={
             <Button appearance="primary" onClick={() => void load()}>
               Retry
@@ -263,6 +281,13 @@ export function App() {
             <Button appearance="primary" onClick={() => setForm({ open: true })}>
               Log your first promise
             </Button>
+          }
+          secondaryAction={
+            seedEnabled ? (
+              <Button isLoading={seeding} onClick={() => void handleSeed()}>
+                Load demo data
+              </Button>
+            ) : undefined
           }
         />
       ) : (
@@ -279,6 +304,9 @@ export function App() {
             onOpen={(p) => setDetailId(p.id)}
             onEdit={(p) => setForm({ open: true, promise: p })}
             onMarkKept={handleMarkKept}
+            onClearFilters={
+              filters.customer || filters.status || filters.onlyMine ? () => setFilters({ onlyMine: false }) : undefined
+            }
           />
         </>
       )}
