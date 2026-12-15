@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import type Resolver from '@forge/resolver';
 import type { CustomerPromise, PromiseStatus, PromiseWithIssues } from '../types';
 import { findPromises, getPromiseById, removePromise, savePromise } from '../storage/promises';
-import { getLinkedIssues, getUserName } from '../lib/jira';
+import { findMissingIssues, getLinkedIssues, getUserName, searchIssues as searchJira } from '../lib/jira';
 import { log } from '../lib/log';
 import {
   fail,
@@ -24,6 +24,12 @@ interface Req {
 
 function currentUser(req: Req): string {
   return req.context.accountId ?? fail('You must be logged in to Jira to do this.');
+}
+
+/** Rejects keys that don't exist (or the user can't see), so promises never point at nothing. */
+async function requireExistingIssues(keys: string[]): Promise<void> {
+  const missing = await findMissingIssues(keys);
+  if (missing.length) fail(`${missing.join(', ')} ${missing.length === 1 ? "doesn't" : "don't"} exist or you can't see ${missing.length === 1 ? 'it' : 'them'}.`);
 }
 
 async function loadOrFail(id: string): Promise<CustomerPromise> {
@@ -66,6 +72,7 @@ export async function createPromise(req: Req) {
   const customer = requireText(payload.customer, 'Customer', 100);
   const dueDate = requireDate(payload.dueDate);
   const issueKeys = requireIssueKeys(payload.issueKeys);
+  await requireExistingIssues(issueKeys);
   const description = optionalText(payload.description, 'Description');
   const source = requireSource(payload.source);
   const ownerAccountId = optionalText(payload.ownerAccountId, 'Owner', 128) ?? currentUser(req);
@@ -100,7 +107,10 @@ export async function updatePromise({ payload }: Req) {
   if ('description' in patch) next.description = optionalText(patch.description, 'Description');
   if ('customer' in patch) next.customer = requireText(patch.customer, 'Customer', 100);
   if ('dueDate' in patch) next.dueDate = requireDate(patch.dueDate);
-  if ('issueKeys' in patch) next.issueKeys = requireIssueKeys(patch.issueKeys);
+  if ('issueKeys' in patch) {
+    next.issueKeys = requireIssueKeys(patch.issueKeys);
+    await requireExistingIssues(next.issueKeys.filter((k) => !existing.issueKeys.includes(k)));
+  }
   if ('ownerAccountId' in patch && patch.ownerAccountId !== existing.ownerAccountId) {
     next.ownerAccountId = requireText(patch.ownerAccountId, 'Owner', 128);
     next.ownerName = await getUserName(next.ownerAccountId);
@@ -135,6 +145,11 @@ export async function getPromisesForIssue({ payload }: Req) {
   return { promises: await findPromises({ issueKey }) };
 }
 
+export async function searchIssues({ payload }: Req) {
+  const query = typeof payload.query === 'string' ? payload.query.slice(0, 100) : '';
+  return { issues: await searchJira(query) };
+}
+
 export function registerPromiseResolvers(resolver: Resolver): void {
   const defs: Record<string, (req: Req) => unknown> = {
     listPromises,
@@ -144,6 +159,7 @@ export function registerPromiseResolvers(resolver: Resolver): void {
     updatePromise,
     deletePromise,
     getPromisesForIssue,
+    searchIssues,
   };
   for (const [name, fn] of Object.entries(defs)) {
     resolver.define(name, async (req) => {
