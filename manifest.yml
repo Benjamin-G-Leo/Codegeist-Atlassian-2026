@@ -179,6 +179,9 @@ permissions:
     - read:sprint:jira-software
     - write:sprint:jira-software
     - read:project:jira
+    # Teamwork Graph (Preview, asUser): related work for a promise's issues
+    - read:graph:issue:jira
+    - read:graph:project:jira
   # Atlaskit components inject their styles at runtime; Forge's CSP blocks that without this.
   content:
     styles:

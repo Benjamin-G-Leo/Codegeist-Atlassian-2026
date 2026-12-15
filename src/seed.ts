@@ -110,7 +110,8 @@ async function call<T>(path: ReturnType<typeof route>, init?: { method: string; 
     body: init?.body === undefined ? undefined : JSON.stringify(init.body),
   });
   if (!res.ok) throw new Error(`${init?.method ?? 'GET'} ${path.value} → ${res.status}: ${(await res.text()).slice(0, 300)}`);
-  return (res.status === 204 ? undefined : await res.json()) as T;
+  const raw = await res.text(); // some endpoints (e.g. issueLink) answer 201 with an empty body
+  return (raw ? JSON.parse(raw) : undefined) as T;
 }
 
 interface Sprint {
@@ -184,6 +185,26 @@ async function setStatusCategory(key: string, target: 'done' | 'new'): Promise<v
   if (t) await call(route`/rest/api/3/issue/${key}/transitions`, { method: 'POST', body: { transition: { id: t.id } } });
 }
 
+/**
+ * "blocker blocks blocked": gives the Teamwork Graph related-context section something real to show.
+ * Jira gotcha: when *creating* a link, the inwardIssue is the one that does the outward verb ("blocks");
+ * when *reading* links on an issue, inwardIssue means "this issue is blocked by it".
+ */
+async function ensureBlocks(blocker: string, blocked: string): Promise<void> {
+  const issue = await call<{
+    fields: { issuelinks: { id: string; type: { name: string }; inwardIssue?: { key: string }; outwardIssue?: { key: string } }[] };
+  }>(route`/rest/api/3/issue/${blocked}?fields=issuelinks`);
+  const between = issue.fields.issuelinks.filter(
+    (l) => l.type.name === 'Blocks' && (l.inwardIssue?.key === blocker || l.outwardIssue?.key === blocker),
+  );
+  if (between.some((l) => l.inwardIssue?.key === blocker)) return; // already "blocked is blocked by blocker"
+  for (const wrong of between) await call(route`/rest/api/3/issueLink/${wrong.id}`, { method: 'DELETE' });
+  await call(route`/rest/api/3/issueLink`, {
+    method: 'POST',
+    body: { type: { name: 'Blocks' }, inwardIssue: { key: blocker }, outwardIssue: { key: blocked } },
+  });
+}
+
 // ---------- the seed ----------
 
 export async function runSeed(): Promise<Record<string, unknown>> {
@@ -207,6 +228,7 @@ export async function runSeed(): Promise<Record<string, unknown>> {
     }
   }
 
+  await ensureBlocks(keys.get('sso')!, keys.get('sso-admin')!);
   await Promise.all(ISSUES.map((i) => setStatusCategory(keys.get(i.ref)!, i.done ? "done" : "new")));
 
   // Replace all promises with the demo set.

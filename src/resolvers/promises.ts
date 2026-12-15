@@ -4,6 +4,7 @@ import type { CustomerPromise, PromiseStatus, PromiseWithIssues } from '../types
 import { findPromises, getPromiseById, removePromise, savePromise } from '../storage/promises';
 import { findMissingIssues, getLinkedIssues, getUserName, searchIssues as searchJira } from '../lib/jira';
 import { log } from '../lib/log';
+import { getRelatedContext as relatedFromGraph } from '../lib/teamworkGraph';
 import { applyVerdict, scanAll } from '../risk/scan';
 import {
   fail,
@@ -20,7 +21,7 @@ const STATUSES: PromiseStatus[] = ['ON_TRACK', 'AT_RISK', 'BROKEN', 'KEPT'];
 type Payload = Record<string, unknown>;
 interface Req {
   payload: Payload;
-  context: { accountId?: string };
+  context: { accountId?: string; cloudId?: string };
 }
 
 function currentUser(req: Req): string {
@@ -159,6 +160,16 @@ export async function getPromisesForIssue({ payload }: Req) {
   return { promises: await findPromises({ issueKey }) };
 }
 
+export async function getRelatedContext({ payload, context }: Req) {
+  const promise = await loadOrFail(requireId(payload.id));
+  try {
+    return await relatedFromGraph(promise.issueKeys, context.cloudId);
+  } catch (err) {
+    log('related.failed', { message: String(err) });
+    return { items: [], available: false };
+  }
+}
+
 export async function scanNow() {
   return scanAll();
 }
@@ -179,6 +190,7 @@ export function registerPromiseResolvers(resolver: Resolver): void {
     getPromisesForIssue,
     searchIssues,
     scanNow,
+    getRelatedContext,
   };
   for (const [name, fn] of Object.entries(defs)) {
     resolver.define(name, async (req) => {
