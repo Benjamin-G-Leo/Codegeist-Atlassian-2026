@@ -166,7 +166,9 @@ export function App() {
           <p style={{ margin: `${token('space.050', '4px')} 0 0`, color: token('color.text.subtle', '#44546F') }}>
             {loading
               ? 'Loading…'
-              : needsAttention
+              : promises.length === 0
+                ? 'No promises logged yet.'
+                : needsAttention
                 ? `${needsAttention} of ${promises.length} promises need attention.`
                 : `All ${promises.length} promises are on track or kept.`}
           </p>
