@@ -28,9 +28,43 @@ permissions:
   scopes:
     - storage:app
     - read:jira-work
+    - read:jira-user
 app:
   runtime:
     name: nodejs24.x
     memoryMB: 256
     architecture: arm64
+  # Custom Entity Store: one record per customer promise (see src/storage/promises.ts)
+  storage:
+    entities:
+      - name: promise
+        attributes:
+          kind: { type: string }
+          id: { type: string }
+          title: { type: string }
+          description: { type: string }
+          customer: { type: string }
+          ownerAccountId: { type: string }
+          ownerName: { type: string }
+          dueDate: { type: string }
+          issueKeys: { type: any }
+          source: { type: any }
+          status: { type: string }
+          riskReason: { type: string }
+          history: { type: any }
+          createdAt: { type: string }
+          updatedAt: { type: string }
+        indexes:
+          - name: by-kind
+            partition: [kind]
+            range: [dueDate]
+          - name: by-customer
+            partition: [customer]
+            range: [dueDate]
+          - name: by-status
+            partition: [status]
+            range: [dueDate]
+          - name: by-owner
+            partition: [ownerAccountId]
+            range: [dueDate]
   id: ari:cloud:ecosystem::app/92a1f1fb-2441-4146-9c46-698fd29ecdc3

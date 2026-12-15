@@ -1,0 +1,159 @@
+import { randomUUID } from 'node:crypto';
+import type Resolver from '@forge/resolver';
+import type { CustomerPromise, PromiseStatus, PromiseWithIssues } from '../types';
+import { findPromises, getPromiseById, removePromise, savePromise } from '../storage/promises';
+import { getLinkedIssues, getUserName } from '../lib/jira';
+import { log } from '../lib/log';
+import {
+  fail,
+  optionalText,
+  requireDate,
+  requireId,
+  requireIssueKeys,
+  requireSource,
+  requireText,
+} from '../lib/validate';
+
+const STATUSES: PromiseStatus[] = ['ON_TRACK', 'AT_RISK', 'BROKEN', 'KEPT'];
+
+type Payload = Record<string, unknown>;
+interface Req {
+  payload: Payload;
+  context: { accountId?: string };
+}
+
+function currentUser(req: Req): string {
+  return req.context.accountId ?? fail('You must be logged in to Jira to do this.');
+}
+
+async function loadOrFail(id: string): Promise<CustomerPromise> {
+  return (await getPromiseById(id)) ?? fail(`Promise ${id} was not found. It may have been deleted.`);
+}
+
+export async function listPromises({ payload }: Req) {
+  const status = payload.status as PromiseStatus | undefined;
+  if (status !== undefined && !STATUSES.includes(status)) fail(`Unknown status ${String(status)}.`);
+  const promises = await findPromises({
+    customer: optionalText(payload.customer, 'Customer'),
+    status,
+    ownerAccountId: optionalText(payload.ownerAccountId, 'Owner'),
+  });
+  return { promises };
+}
+
+export async function listCustomers() {
+  const byName = new Map<string, Record<PromiseStatus, number>>();
+  for (const p of await findPromises()) {
+    const counts = byName.get(p.customer) ?? { ON_TRACK: 0, AT_RISK: 0, BROKEN: 0, KEPT: 0 };
+    counts[p.status] += 1;
+    byName.set(p.customer, counts);
+  }
+  const customers = [...byName.entries()]
+    .map(([name, counts]) => ({ name, counts }))
+    .sort((a, b) => a.name.localeCompare(b.name));
+  return { customers };
+}
+
+export async function getPromise({ payload }: Req): Promise<{ promise: PromiseWithIssues }> {
+  const promise = await loadOrFail(requireId(payload.id));
+  const issues = await getLinkedIssues(promise.issueKeys);
+  return { promise: { ...promise, issues } };
+}
+
+export async function createPromise(req: Req) {
+  const { payload } = req;
+  const title = requireText(payload.title, 'Title');
+  const customer = requireText(payload.customer, 'Customer', 100);
+  const dueDate = requireDate(payload.dueDate);
+  const issueKeys = requireIssueKeys(payload.issueKeys);
+  const description = optionalText(payload.description, 'Description');
+  const source = requireSource(payload.source);
+  const ownerAccountId = optionalText(payload.ownerAccountId, 'Owner', 128) ?? currentUser(req);
+
+  const now = new Date().toISOString();
+  const promise: CustomerPromise = {
+    id: randomUUID(),
+    title,
+    description,
+    customer,
+    ownerAccountId,
+    ownerName: await getUserName(ownerAccountId),
+    dueDate,
+    issueKeys,
+    source,
+    status: 'ON_TRACK',
+    history: [{ at: now, to: 'ON_TRACK', reason: 'Promise created', by: source.type === 'agent' ? 'agent' : 'user' }],
+    createdAt: now,
+    updatedAt: now,
+  };
+  await savePromise(promise);
+  log('promise.created', { id: promise.id, customer, issues: issueKeys.length });
+  return { promise };
+}
+
+export async function updatePromise({ payload }: Req) {
+  const existing = await loadOrFail(requireId(payload.id));
+  const patch = (payload.patch ?? {}) as Payload;
+  const next: CustomerPromise = { ...existing };
+
+  if ('title' in patch) next.title = requireText(patch.title, 'Title');
+  if ('description' in patch) next.description = optionalText(patch.description, 'Description');
+  if ('customer' in patch) next.customer = requireText(patch.customer, 'Customer', 100);
+  if ('dueDate' in patch) next.dueDate = requireDate(patch.dueDate);
+  if ('issueKeys' in patch) next.issueKeys = requireIssueKeys(patch.issueKeys);
+  if ('ownerAccountId' in patch && patch.ownerAccountId !== existing.ownerAccountId) {
+    next.ownerAccountId = requireText(patch.ownerAccountId, 'Owner', 128);
+    next.ownerName = await getUserName(next.ownerAccountId);
+  }
+
+  const now = new Date().toISOString();
+  if ('status' in patch) {
+    if (patch.status !== 'KEPT') fail('Only "KEPT" can be set by hand; other statuses come from the risk scan.');
+    if (existing.status !== 'KEPT') {
+      next.status = 'KEPT';
+      next.riskReason = undefined;
+      next.history = [...existing.history, { at: now, from: existing.status, to: 'KEPT', reason: 'Marked as kept', by: 'user' }];
+    }
+  }
+
+  next.updatedAt = now;
+  await savePromise(next);
+  log('promise.updated', { id: next.id, fields: Object.keys(patch) });
+  return { promise: next };
+}
+
+export async function deletePromise({ payload }: Req) {
+  const id = requireId(payload.id);
+  await loadOrFail(id);
+  await removePromise(id);
+  log('promise.deleted', { id });
+  return { ok: true as const };
+}
+
+export async function getPromisesForIssue({ payload }: Req) {
+  const [issueKey] = requireIssueKeys([payload.issueKey]);
+  return { promises: await findPromises({ issueKey }) };
+}
+
+export function registerPromiseResolvers(resolver: Resolver): void {
+  const defs: Record<string, (req: Req) => unknown> = {
+    listPromises,
+    listCustomers,
+    getPromise,
+    createPromise,
+    updatePromise,
+    deletePromise,
+    getPromisesForIssue,
+  };
+  for (const [name, fn] of Object.entries(defs)) {
+    resolver.define(name, async (req) => {
+      try {
+        const r = req as unknown as Req;
+        return await fn({ ...r, payload: r.payload ?? {} });
+      } catch (err) {
+        log('resolver.error', { name, message: err instanceof Error ? err.message : String(err) });
+        throw err;
+      }
+    });
+  }
+}
