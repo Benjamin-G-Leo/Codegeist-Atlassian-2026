@@ -1,0 +1,105 @@
+# Demo video script (target 4:30, hard limit 5:00)
+
+Every scene below was run on the dev site on 15 Dec. Record each scene as its own clip; stitch them in the editor.
+Voiceover (🎙) is written to be read at a calm pace; trim words, not pauses.
+
+## Before you record (10 min)
+
+1. **Reset the data:** run the seed (see the PR for #10). This restores 6 promises, puts SHOP-1 back in
+   **SHOP Sprint 1** and links SHOP-3 → blocks → SHOP-4.
+   ```
+   forge webtrigger create -f seed-demo -s one-atlas-zgpl.atlassian.net -p jira -e development
+   curl -X POST <url>        # treat the URL as a secret
+   ```
+2. **Open the dashboard once** (Apps → Promises), then close it. This resets "since you last looked", so the banner
+   in scene 4 shows only the new slip.
+3. **Delete demo leftovers:** if Umbrella Inc / Globex webhook promises exist from a rehearsal, re-run the seed.
+4. **Rovo chat:** start a *new chat* with the Promise Keeper agent so old messages aren't visible.
+5. **MCP (scene 6):** external access must be on (admin.atlassian.com → Apps → Sites → one-atlas-zgpl → Connected
+   apps → Promise Keeper) and your MCP client (e.g. Claude desktop) connected to
+   `https://mcp.atlassian.com/forge/92a1f1fb-2441-4146-9c46-698fd29ecdc3`.
+6. **Screen:** 1920×1080, browser zoom 100 %, light mode (do one dark-mode shot in scene 3 if time allows), hide
+   bookmarks bar, close other tabs, Do Not Disturb on.
+
+---
+
+## 1 · Problem (0:00–0:30)
+
+**Show:** title card *Promise Keeper: keep the promises your team makes to customers* → a quick cut of the Jira
+board for **Shop Web**.
+
+🎙 "Every week, sales and customer success make promises: *'SSO ships by March.'* The work lives in Jira, but the
+promise lives in someone's head or a CRM note. When engineering slips, nobody connects the two, and the customer
+finds out first. Promise Keeper fixes that, inside Jira."
+
+## 2 · Log promises from notes (0:30–1:15)
+
+**Do:** open **Rovo chat** → switch agent to **Promise Keeper** → paste the notes from
+[`agent-prompt.md`](agent-prompt.md#tested-inputs-use-these-in-the-demo) → the agent lists 2 promises → type
+**"Yes, log both."** → Rovo's **Please review** card → **Confirm selected**.
+
+🎙 "After a customer call I just paste my notes. The Rovo agent finds the commitments, turns 'end of February' into a
+real date, and links the Jira work. Nothing is saved until I confirm, and Rovo shows me exactly what will be logged."
+
+## 3 · Dashboard and issue panel (1:15–1:45)
+
+**Do:** Apps → **Promises**. Point at the summary line ("2 of 8 promises need attention"), the **customer cards**
+(orange border = something's wrong), click **Acme Corp** to filter, clear it. Then open **SHOP-4** → issue view →
+**Customer promises** panel.
+
+🎙 "Every promise, grouped by customer, with live status. And on the Jira issue itself, engineers see which customer
+promise depends on it, so moving it isn't a silent decision anymore."
+
+## 4 · The slip (1:45–2:45): the money shot
+
+**Do:**
+1. Open **SHOP-1** (CSV export for the orders report) → **Sprint** field → **SHOP Sprint 3**.
+2. Back to **Promises** → **Scan now** → success message "1 changed status"; Acme's card turns **2 at risk**.
+3. Reload → yellow banner **"1 promise slipped since you last looked"** → click it → detail view: at-risk banner with
+   the reason, SHOP-1's sprint end highlighted in orange, history timeline (On track → At risk, by Risk scan).
+4. Open **SHOP-1** → **Comments**: Promise Keeper's comment **@mentioning the owner** with the reason.
+
+🎙 "Now engineering moves SHOP-1 to a later sprint, a normal Tuesday. Promise Keeper checks every hour, or on demand.
+The CSV export we promised Acme is now *at risk*, and it tells me exactly why: the sprint ends three weeks after the
+date we promised. The owner gets an @mention on the issue, so the people who moved the work and the person who made
+the promise are talking before the customer notices."
+
+## 5 · Act: draft the update (2:45–3:30)
+
+**Do:** Rovo chat → **"Draft an update for Acme Corp"** → scroll the draft slowly.
+
+🎙 "The hardest part is telling the customer. The agent drafts an honest update from the real data: what moved, a
+realistic new date from the sprint plan, no Jira jargon. I review it and send it myself; the AI never sends on its
+own."
+
+## 6 · Bonus: Teamwork Graph and MCP (3:30–4:15)
+
+**Do:**
+1. Dashboard → open **SSO with Okta** → scroll to **Related context**: *SHOP-4 · Admin screen to configure SSO*,
+   with its blocking relation to SHOP-3, "found through Atlassian's Teamwork Graph".
+2. Switch to **Claude desktop** (or any MCP client) → ask **"What did we promise Acme Corp?"** → it calls
+   Promise Keeper's `find-promises` tool and answers with live status.
+
+🎙 "Promise Keeper uses Atlassian's Teamwork Graph to surface what can hold a promise up, like a blocker on the work.
+And because it ships an MCP server, any AI assistant, here Claude, can ask what we promised a customer, with the same
+permissions as the person asking."
+
+**If MCP isn't enabled in time:** show the same question in Rovo chat and say "the same tools are exposed over MCP".
+
+## 7 · Close (4:15–4:30)
+
+**Show:** dashboard with everything visible → end card: logo, *Built on Forge · Rovo · Teamwork Graph · MCP*, team
+names, repo URL.
+
+🎙 "Promise Keeper: for sales, customer success and support teams who'd rather tell the customer first. Built on
+Forge, with Rovo, Teamwork Graph and MCP."
+
+---
+
+## Cut list if you're over time
+
+1. Scene 3: skip the issue panel (keep the dashboard).
+2. Scene 6: keep MCP, drop Teamwork Graph (or the reverse if MCP isn't enabled).
+3. Scene 4: skip the reload/banner and go straight from Scan now to the detail view.
+
+Never cut: scene 2 (log), scene 4 (slip + comment), scene 5 (draft).
