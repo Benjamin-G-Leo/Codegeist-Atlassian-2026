@@ -69,7 +69,7 @@ const PROMISES: SeedPromise[] = [
   {
     title: 'Bulk order API',
     customer: 'Globex',
-    dueInDays: 18,
+    dueInDays: 30,
     issues: ['bulk-api'],
     status: 'ON_TRACK',
     source: 'agent',
@@ -94,7 +94,7 @@ const PROMISES: SeedPromise[] = [
   {
     title: 'Faster product search',
     customer: 'Initech',
-    dueInDays: 40,
+    dueInDays: 45,
     issues: ['search', 'search-index'],
     status: 'ON_TRACK',
     source: 'crm',
