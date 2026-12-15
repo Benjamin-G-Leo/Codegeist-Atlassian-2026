@@ -60,6 +60,15 @@ modules:
         - log-promise
         - find-promises
         - risk-report
+  # MCP server (bonus): the same actions as tools for external AI clients.
+  # Endpoint https://mcp.atlassian.com/forge/<app id>; a site admin must enable it under Connected apps.
+  rovo:mcp:
+    - key: promise-keeper-mcp
+      name: Promise Keeper
+      tools:
+        - find-promises
+        - risk-report
+        - log-promise
   action:
     - key: log-promise
       name: Log a customer promise
