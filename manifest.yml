@@ -143,12 +143,6 @@ modules:
     - key: hourly-risk-scan
       function: scan
       interval: hour
-  # Dev-only demo data loader (issue #10). Refuses to run unless SEED_ENABLED=true in that environment.
-  webtrigger:
-    - key: seed-demo
-      function: seed
-      response:
-        type: dynamic
   function:
     - key: resolver
       handler: index.handler
@@ -161,8 +155,6 @@ modules:
       handler: rovo.findPromisesAction
     - key: rovo-risk
       handler: rovo.riskReport
-    - key: seed
-      handler: seed.handler
 resources:
   # Built by the frontend (npm run build inside each static app)
   - key: dashboard

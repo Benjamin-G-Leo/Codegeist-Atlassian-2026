@@ -5,7 +5,7 @@ import Heading from '@atlaskit/heading';
 import SectionMessage, { SectionMessageAction } from '@atlaskit/section-message';
 import Spinner from '@atlaskit/spinner';
 import { token } from '@atlaskit/tokens';
-import { listCustomers, listPromises, scanNow, updatePromise } from './api';
+import { getAppInfo, listCustomers, listPromises, scanNow, seedDemo, updatePromise } from './api';
 import { getCurrentAccountId } from './context';
 import type { CustomerPromise } from './types';
 import { CustomerCards, type CustomerSummary } from './components/CustomerCards';
@@ -28,6 +28,8 @@ export function App() {
   const [busyId, setBusyId] = useState<string>();
   const [form, setForm] = useState<FormState>({ open: false });
   const [detailId, setDetailId] = useState<string>();
+  const [seedEnabled, setSeedEnabled] = useState(false);
+  const [seeding, setSeeding] = useState(false);
 
   // Load everything once; filters apply in the browser so switching them is instant.
   const load = useCallback(async () => {
@@ -46,6 +48,7 @@ export function App() {
   useEffect(() => {
     void load();
     getCurrentAccountId().then(setAccountId, () => undefined);
+    getAppInfo().then((info) => setSeedEnabled(info.seedEnabled), () => undefined);
   }, [load]);
 
   const visible = useMemo(
@@ -106,6 +109,20 @@ export function App() {
     }
   };
 
+  const handleSeed = async () => {
+    setSeeding(true);
+    setNotice(null);
+    try {
+      const res = await seedDemo();
+      setNotice(`Demo data reset: ${res.promises} promises for Acme Corp, Globex and Initech.`);
+      await load();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not load demo data');
+    } finally {
+      setSeeding(false);
+    }
+  };
+
   const handleMarkKept = async (p: CustomerPromise) => {
     setBusyId(p.id);
     try {
@@ -163,6 +180,27 @@ export function App() {
           </Button>
         </div>
       </div>
+
+      {seedEnabled ? (
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: token('space.100', '8px'),
+            marginBottom: token('space.200', '16px'),
+            padding: `${token('space.100', '8px')} ${token('space.150', '12px')}`,
+            borderRadius: token('border.radius.100', '4px'),
+            backgroundColor: token('color.background.discovery', '#F3F0FF'),
+            fontSize: 13,
+          }}
+        >
+          <span>Demo mode: this site can load sample promises for the SHOP project.</span>
+          <Button spacing="compact" isLoading={seeding} onClick={() => void handleSeed()}>
+            Reset demo data
+          </Button>
+        </div>
+      ) : null}
 
       {!loading && !bannerDismissed && newlyWorse.length ? (
         <div style={{ marginBottom: token('space.200', '16px') }}>

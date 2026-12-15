@@ -199,3 +199,18 @@ export async function searchIssues(payload: {
     .map(({ key, summary, statusName }) => ({ key, summary, statusName }));
   return delay({ issues });
 }
+
+export async function getAppInfo(): Promise<{ seedEnabled: boolean }> {
+  if (!USE_MOCKS) {
+    return invoke<{ seedEnabled: boolean }>('getAppInfo', {});
+  }
+  return delay({ seedEnabled: true });
+}
+
+export async function seedDemo(): Promise<{ ok: true; promises: number }> {
+  if (!USE_MOCKS) {
+    return invoke<{ ok: true; promises: number }>('seedDemo', {});
+  }
+  mockStore = [...MOCK_PROMISES];
+  return delay({ ok: true as const, promises: mockStore.length });
+}

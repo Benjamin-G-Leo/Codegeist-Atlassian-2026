@@ -78,6 +78,8 @@ export interface RelatedItem {
 | `scanNow` | `{}` | `{ scanned: number; changed: { id: string; from: PromiseStatus; to: PromiseStatus; reason: string }[] }` |
 | `getRelatedContext` | `{ id: string }` | `{ items: RelatedItem[]; available: boolean }` (`available: false` if Teamwork Graph isn't usable) |
 | `searchIssues` | `{ query: string }` | `{ issues: Pick<LinkedIssue, 'key' \| 'summary' \| 'statusName'>[] }` (for the issue picker) |
+| `getAppInfo` | `{}` | `{ seedEnabled: boolean }` (true only where the `SEED_ENABLED` variable is set: demo sites) |
+| `seedDemo` | `{}` | `{ ok: true; promises: number }`; resets the SHOP demo data; throws when seeding is off |
 
 In the issue panel, the frontend gets the current issue key from `view.getContext()` (`extension.issue.key`).
 

@@ -3,12 +3,11 @@ import { randomUUID } from 'node:crypto';
 import type { CustomerPromise, PromiseStatus } from './types';
 import { findPromises, removePromise, savePromise } from './storage/promises';
 import { getUserName } from './lib/jira';
-import { log } from './lib/log';
 
 /**
- * Demo data for the SHOP project (issue #10). Run it from a web trigger:
- *   forge webtrigger -e development   → pick seed-demo → curl -X POST <url>
- * Only runs where the SEED_ENABLED variable is "true" (development only), so it can never touch production data.
+ * Demo data for the SHOP project (issue #10). Run from the dashboard's "Load demo data" button, which only
+ * appears where the SEED_ENABLED variable is "true" (see docs/RELEASE.md). No web trigger, so nothing can call
+ * it from outside Atlassian and the app stays eligible for Runs on Atlassian.
  * Safe to re-run: reuses sprints and issues by name, and replaces all promises.
  */
 
@@ -276,28 +275,4 @@ export async function runSeed(): Promise<Record<string, unknown>> {
     issues: Object.fromEntries(keys),
     promises: PROMISES.length,
   };
-}
-
-interface WebTriggerResponse {
-  statusCode: number;
-  headers: Record<string, string[]>;
-  body: string;
-}
-
-function respond(statusCode: number, body: unknown): WebTriggerResponse {
-  return { statusCode, headers: { 'Content-Type': ['application/json'] }, body: JSON.stringify(body, null, 2) };
-}
-
-export async function handler(request: { method?: string }): Promise<WebTriggerResponse> {
-  if (process.env.SEED_ENABLED !== 'true') return respond(403, { error: 'Seeding is disabled in this environment.' });
-  if (request.method && request.method !== 'POST') return respond(405, { error: 'Use POST.' });
-  try {
-    const result = await runSeed();
-    log('seed.done', result);
-    return respond(200, result);
-  } catch (err) {
-    const message = err instanceof Error ? err.message : String(err);
-    log('seed.failed', { message });
-    return respond(500, { error: message });
-  }
 }
