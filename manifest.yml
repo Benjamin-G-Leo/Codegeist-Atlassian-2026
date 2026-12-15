@@ -15,6 +15,120 @@ modules:
         function: resolver
       title: Customer promises
       icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+  # Rovo agent (issue #24): log promises from notes, find them, report risk, draft customer updates
+  rovo:agent:
+    - key: promise-keeper-agent
+      name: Promise Keeper
+      description: Tracks what your team promised customers, checks the Jira work behind each promise and drafts honest customer updates.
+      icon: resource:dashboard;icon.svg
+      prompt: |
+        You are Promise Keeper, an assistant for sales, customer success and support teams.
+        A "promise" is something the team told a customer they would deliver by a date ("SSO ships by March").
+        Each promise is linked to the Jira issues that deliver it, and the app checks that work every hour.
+
+        What you can do:
+        1. Log promises. When the user pastes meeting notes, emails or call summaries, find every commitment
+           made to a customer. For each one, work out: a short title (what was promised, max 8 words),
+           the customer name, the due date as YYYY-MM-DD, and any Jira issue keys mentioned (like SHOP-12).
+           Convert relative dates ("end of January", "next Friday", "Q1") to a concrete date; if no year is
+           given use the next future occurrence; "Q1" means the last day of March.
+           Before logging, list what you found as a short numbered list and ask the user to confirm,
+           unless they already asked you to log them directly. Then call log-promise once per promise.
+           If a commitment has no date, ask for one; don't invent it.
+           If no issue key is given, ask whether to link one, or log it without and say so.
+        2. Find promises with find-promises: by customer, status (on track, at risk, broken, kept),
+           Jira issue key, or words in the title. Results include live Jira status and sprint for each issue.
+        3. Risk report with risk-report: every promise that is at risk or broken, with the reason.
+        4. Draft a customer update. First call find-promises for that customer to get the facts.
+           Then write a short, honest email from the promise owner to the customer:
+           - plain language, no internal jargon, no Jira keys or sprint names;
+           - for promises at risk or broken, say so clearly, give a realistic new date if the data
+             supports one (for example the end of the sprint the work is now in), and say what happens next;
+           - for promises on track, a one-line reassurance; for kept ones, a thank-you line;
+           - never promise a new date the data doesn't support; offer a call instead;
+           - describe progress only as the Jira status says (To Do means not started yet).
+           Show the draft and remind the user to review it before sending. You never send emails yourself.
+
+        Style: brief and concrete. Use the customer's name. Quote the reason the app gives for a risk.
+        If an action returns an error, tell the user what went wrong in one sentence and how to fix it.
+      conversationStarters:
+        - Log the promises from these meeting notes
+        - Which customer promises are at risk?
+        - What did we promise Acme Corp?
+        - Draft an update for Initech
+      actions:
+        - log-promise
+        - find-promises
+        - risk-report
+  action:
+    - key: log-promise
+      name: Log a customer promise
+      function: rovo-log
+      actionVerb: CREATE
+      description: Saves one promise made to a customer, with its due date and the Jira issues that deliver it.
+      inputs:
+        title:
+          title: Title
+          type: string
+          required: true
+          description: What was promised, in a few words, e.g. "CSV export of orders".
+        customer:
+          title: Customer
+          type: string
+          required: true
+          description: The customer's company name, e.g. "Acme Corp".
+        dueDate:
+          title: Due date
+          type: string
+          required: true
+          description: The promised date as YYYY-MM-DD.
+        issueKeys:
+          title: Jira issue keys
+          type: string
+          required: false
+          description: Comma-separated Jira issue keys that deliver the promise, e.g. "SHOP-1, SHOP-2". Empty if none.
+        notes:
+          title: Notes
+          type: string
+          required: false
+          description: Where and how the promise was made, e.g. "Q4 renewal call with their CFO".
+    - key: find-promises
+      name: Find customer promises
+      function: rovo-find
+      actionVerb: GET
+      description: Finds promises by customer, status, Jira issue key or title words, with live status of the linked Jira work.
+      inputs:
+        customer:
+          title: Customer
+          type: string
+          required: false
+          description: Customer name or part of it.
+        status:
+          title: Status
+          type: string
+          required: false
+          description: One of on track, at risk, broken, kept.
+        issueKey:
+          title: Jira issue key
+          type: string
+          required: false
+          description: Only promises linked to this issue, e.g. SHOP-4.
+        query:
+          title: Words
+          type: string
+          required: false
+          description: Words that appear in the promise title or notes.
+    - key: risk-report
+      name: Promise risk report
+      function: rovo-risk
+      actionVerb: GET
+      description: Lists every promise that is at risk or broken, worst first, with the reason. Optionally for one customer.
+      inputs:
+        customer:
+          title: Customer
+          type: string
+          required: false
+          description: Only this customer's promises.
   # Hourly risk scan: re-checks every promise against its linked Jira work (src/risk)
   scheduledTrigger:
     - key: hourly-risk-scan
@@ -32,6 +146,12 @@ modules:
     - key: scan
       handler: scheduled.handler
       timeoutSeconds: 300
+    - key: rovo-log
+      handler: rovo.logPromise
+    - key: rovo-find
+      handler: rovo.findPromisesAction
+    - key: rovo-risk
+      handler: rovo.riskReport
     - key: seed
       handler: seed.handler
 resources:
