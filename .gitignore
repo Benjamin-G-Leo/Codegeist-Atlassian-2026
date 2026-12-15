@@ -7,3 +7,4 @@ static/*/build/
 static/*/dist/
 .DS_Store
 .idea/
+*.tsbuildinfo
