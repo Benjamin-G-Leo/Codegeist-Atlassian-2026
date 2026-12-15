@@ -1,44 +1,39 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import Button from '@atlaskit/button/new';
-import DynamicTable from '@atlaskit/dynamic-table';
 import EmptyState from '@atlaskit/empty-state';
-import Lozenge from '@atlaskit/lozenge';
-import type { ThemeAppearance } from '@atlaskit/lozenge';
+import Heading from '@atlaskit/heading';
+import SectionMessage, { SectionMessageAction } from '@atlaskit/section-message';
 import Spinner from '@atlaskit/spinner';
 import { token } from '@atlaskit/tokens';
-import { listPromises, scanNow } from './api';
-import type { CustomerPromise, PromiseStatus } from './types';
+import { listCustomers, listPromises, scanNow, updatePromise } from './api';
+import { getCurrentAccountId } from './context';
+import type { CustomerPromise } from './types';
+import { CustomerCards, type CustomerSummary } from './components/CustomerCards';
+import { Filters, type FilterState } from './components/Filters';
+import { PromiseFormModal } from './components/PromiseFormModal';
+import { PromiseTable } from './components/PromiseTable';
 
-const STATUS_META: Record<PromiseStatus, { label: string; appearance: ThemeAppearance }> = {
-  ON_TRACK: { label: 'On track', appearance: 'inprogress' },
-  AT_RISK: { label: 'At risk', appearance: 'moved' },
-  BROKEN: { label: 'Broken', appearance: 'removed' },
-  KEPT: { label: 'Kept', appearance: 'success' },
-};
-
-const TABLE_HEAD = {
-  cells: [
-    { key: 'title', content: 'Promise', isSortable: true },
-    { key: 'customer', content: 'Customer', isSortable: true },
-    { key: 'status', content: 'Status', isSortable: true },
-    { key: 'dueDate', content: 'Due date', isSortable: true },
-    { key: 'issues', content: 'Linked issues' },
-    { key: 'owner', content: 'Owner', isSortable: true },
-  ],
-};
+type FormState = { open: false } | { open: true; promise?: CustomerPromise };
 
 export function App() {
   const [promises, setPromises] = useState<CustomerPromise[]>([]);
+  const [customers, setCustomers] = useState<CustomerSummary[]>([]);
+  const [accountId, setAccountId] = useState<string>();
+  const [filters, setFilters] = useState<FilterState>({ onlyMine: false });
   const [loading, setLoading] = useState(true);
-  const [scanning, setScanning] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [scanning, setScanning] = useState(false);
+  const [busyId, setBusyId] = useState<string>();
+  const [form, setForm] = useState<FormState>({ open: false });
 
-  const loadPromises = useCallback(async () => {
-    setLoading(true);
+  // Load everything once; filters apply in the browser so switching them is instant.
+  const load = useCallback(async () => {
     setError(null);
     try {
-      const res = await listPromises();
-      setPromises(res.promises);
+      const [p, c] = await Promise.all([listPromises(), listCustomers()]);
+      setPromises(p.promises);
+      setCustomers(c.customers);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load promises');
     } finally {
@@ -47,14 +42,34 @@ export function App() {
   }, []);
 
   useEffect(() => {
-    void loadPromises();
-  }, [loadPromises]);
+    void load();
+    getCurrentAccountId().then(setAccountId, () => undefined);
+  }, [load]);
+
+  const visible = useMemo(
+    () =>
+      promises.filter(
+        (p) =>
+          (!filters.customer || p.customer === filters.customer) &&
+          (!filters.status || p.status === filters.status) &&
+          (!filters.onlyMine || p.ownerAccountId === accountId),
+      ),
+    [promises, filters, accountId],
+  );
+
+  const needsAttention = promises.filter((p) => p.status === 'AT_RISK' || p.status === 'BROKEN').length;
 
   const handleScan = async () => {
     setScanning(true);
+    setNotice(null);
     try {
-      await scanNow();
-      await loadPromises();
+      const res = await scanNow();
+      setNotice(
+        res.changed.length
+          ? `Scanned ${res.scanned} promises: ${res.changed.length} changed status.`
+          : `Scanned ${res.scanned} promises: nothing changed.`,
+      );
+      await load();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Scan failed');
     } finally {
@@ -62,23 +77,25 @@ export function App() {
     }
   };
 
-  const rows = promises.map((p) => {
-    const meta = STATUS_META[p.status];
-    return {
-      key: p.id,
-      cells: [
-        { key: p.title, content: p.title },
-        { key: p.customer, content: p.customer },
-        {
-          key: meta.label,
-          content: <Lozenge appearance={meta.appearance}>{meta.label}</Lozenge>,
-        },
-        { key: p.dueDate, content: p.dueDate },
-        { key: 'issues', content: p.issueKeys.join(', ') || '—' },
-        { key: p.ownerName, content: p.ownerName },
-      ],
-    };
-  });
+  const handleMarkKept = async (p: CustomerPromise) => {
+    setBusyId(p.id);
+    try {
+      await updatePromise({ id: p.id, patch: { status: 'KEPT' } });
+      setNotice(`Marked "${p.title}" for ${p.customer} as kept.`);
+      await load();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not update the promise');
+    } finally {
+      setBusyId(undefined);
+    }
+  };
+
+  const handleSaved = async (saved: CustomerPromise) => {
+    const wasEdit = form.open && form.promise;
+    setForm({ open: false });
+    setNotice(wasEdit ? `Saved "${saved.title}".` : `Logged "${saved.title}" for ${saved.customer}.`);
+    await load();
+  };
 
   return (
     <div
@@ -91,28 +108,40 @@ export function App() {
       <div
         style={{
           display: 'flex',
-          alignItems: 'center',
+          flexWrap: 'wrap',
+          alignItems: 'flex-start',
           justifyContent: 'space-between',
+          gap: token('space.200', '16px'),
           marginBottom: token('space.300', '24px'),
         }}
       >
         <div>
-          <h1 style={{ margin: 0, fontSize: '24px', fontWeight: 600 }}>
-            Promise Keeper
-          </h1>
-          <p
-            style={{
-              margin: `${token('space.050', '4px')} 0 0`,
-              color: token('color.text.subtle', '#626F86'),
-            }}
-          >
-            Customer promises linked to Jira delivery work
+          <Heading size="large">Customer promises</Heading>
+          <p style={{ margin: `${token('space.050', '4px')} 0 0`, color: token('color.text.subtle', '#44546F') }}>
+            {loading
+              ? 'Loading…'
+              : needsAttention
+                ? `${needsAttention} of ${promises.length} promises need attention.`
+                : `All ${promises.length} promises are on track or kept.`}
           </p>
         </div>
-        <Button appearance="primary" isLoading={scanning} onClick={handleScan}>
-          Scan now
-        </Button>
+        <div style={{ display: 'flex', gap: token('space.100', '8px') }}>
+          <Button isLoading={scanning} onClick={handleScan}>
+            Scan now
+          </Button>
+          <Button appearance="primary" onClick={() => setForm({ open: true })}>
+            Log promise
+          </Button>
+        </div>
       </div>
+
+      {notice ? (
+        <div style={{ marginBottom: token('space.200', '16px') }}>
+          <SectionMessage appearance="success" actions={[<SectionMessageAction key="dismiss" onClick={() => setNotice(null)}>Dismiss</SectionMessageAction>]}>
+            {notice}
+          </SectionMessage>
+        </div>
+      ) : null}
 
       {loading ? (
         <div style={{ display: 'flex', justifyContent: 'center', padding: token('space.500', '40px') }}>
@@ -123,7 +152,7 @@ export function App() {
           header="Unable to load promises"
           description={error}
           primaryAction={
-            <Button appearance="primary" onClick={loadPromises}>
+            <Button appearance="primary" onClick={() => void load()}>
               Retry
             </Button>
           }
@@ -131,11 +160,37 @@ export function App() {
       ) : promises.length === 0 ? (
         <EmptyState
           header="No promises yet"
-          description="Promises logged manually or by the Rovo agent will appear here."
+          description="Log what you told a customer and link the Jira work that delivers it. We'll warn you before it slips."
+          primaryAction={
+            <Button appearance="primary" onClick={() => setForm({ open: true })}>
+              Log your first promise
+            </Button>
+          }
         />
       ) : (
-        <DynamicTable head={TABLE_HEAD} rows={rows} />
+        <>
+          <CustomerCards
+            customers={customers}
+            selected={filters.customer}
+            onSelect={(customer) => setFilters((f) => ({ ...f, customer }))}
+          />
+          <Filters value={filters} customers={customers.map((c) => c.name)} onChange={setFilters} />
+          <PromiseTable
+            promises={visible}
+            busyId={busyId}
+            onEdit={(p) => setForm({ open: true, promise: p })}
+            onMarkKept={handleMarkKept}
+          />
+        </>
       )}
+
+      <PromiseFormModal
+        isOpen={form.open}
+        promise={form.open ? form.promise : undefined}
+        customers={customers.map((c) => c.name)}
+        onClose={() => setForm({ open: false })}
+        onSaved={handleSaved}
+      />
     </div>
   );
 }
