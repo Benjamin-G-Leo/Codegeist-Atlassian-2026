@@ -4,6 +4,7 @@ import type { CustomerPromise, PromiseStatus, PromiseWithIssues } from '../types
 import { findPromises, getPromiseById, removePromise, savePromise } from '../storage/promises';
 import { findMissingIssues, getLinkedIssues, getUserName, searchIssues as searchJira } from '../lib/jira';
 import { log } from '../lib/log';
+import { applyVerdict, scanAll } from '../risk/scan';
 import {
   fail,
   optionalText,
@@ -30,6 +31,18 @@ function currentUser(req: Req): string {
 async function requireExistingIssues(keys: string[]): Promise<void> {
   const missing = await findMissingIssues(keys);
   if (missing.length) fail(`${missing.join(', ')} ${missing.length === 1 ? "doesn't" : "don't"} exist or you can't see ${missing.length === 1 ? 'it' : 'them'}.`);
+}
+
+/** Applies the risk rules straight away so a new or edited promise shows the right status. No Jira comment. */
+async function recheck(promise: CustomerPromise): Promise<CustomerPromise> {
+  if (promise.status === 'KEPT') return promise;
+  try {
+    const issues = await getLinkedIssues(promise.issueKeys, 'app');
+    return (await applyVerdict(promise, issues, { comment: false })).promise;
+  } catch (err) {
+    log('recheck.failed', { id: promise.id, message: String(err) });
+    return promise; // the hourly scan will catch up
+  }
 }
 
 async function loadOrFail(id: string): Promise<CustomerPromise> {
@@ -95,7 +108,7 @@ export async function createPromise(req: Req) {
   };
   await savePromise(promise);
   log('promise.created', { id: promise.id, customer, issues: issueKeys.length });
-  return { promise };
+  return { promise: await recheck(promise) };
 }
 
 export async function updatePromise({ payload }: Req) {
@@ -129,7 +142,8 @@ export async function updatePromise({ payload }: Req) {
   next.updatedAt = now;
   await savePromise(next);
   log('promise.updated', { id: next.id, fields: Object.keys(patch) });
-  return { promise: next };
+  const affectsRisk = 'dueDate' in patch || 'issueKeys' in patch;
+  return { promise: affectsRisk ? await recheck(next) : next };
 }
 
 export async function deletePromise({ payload }: Req) {
@@ -143,6 +157,10 @@ export async function deletePromise({ payload }: Req) {
 export async function getPromisesForIssue({ payload }: Req) {
   const [issueKey] = requireIssueKeys([payload.issueKey]);
   return { promises: await findPromises({ issueKey }) };
+}
+
+export async function scanNow() {
+  return scanAll();
 }
 
 export async function searchIssues({ payload }: Req) {
@@ -160,6 +178,7 @@ export function registerPromiseResolvers(resolver: Resolver): void {
     deletePromise,
     getPromisesForIssue,
     searchIssues,
+    scanNow,
   };
   for (const [name, fn] of Object.entries(defs)) {
     resolver.define(name, async (req) => {

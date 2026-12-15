@@ -15,6 +15,11 @@ modules:
         function: resolver
       title: Customer promises
       icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+  # Hourly risk scan: re-checks every promise against its linked Jira work (src/risk)
+  scheduledTrigger:
+    - key: hourly-risk-scan
+      function: scan
+      interval: hour
   # Dev-only demo data loader (issue #10). Refuses to run unless SEED_ENABLED=true in that environment.
   webtrigger:
     - key: seed-demo
@@ -24,6 +29,9 @@ modules:
   function:
     - key: resolver
       handler: index.handler
+    - key: scan
+      handler: scheduled.handler
+      timeoutSeconds: 300
     - key: seed
       handler: seed.handler
 resources:
