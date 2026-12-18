@@ -13,9 +13,10 @@ Voiceover (🎙) is written to be read at a calm pace; trim words, not pauses.
    in scene 4 shows only the new slip.
 3. **Delete demo leftovers:** if Umbrella Inc / Globex webhook promises exist from a rehearsal, re-run the seed.
 4. **Rovo chat:** start a *new chat* with the Promise Keeper agent so old messages aren't visible.
-5. **MCP (scene 6):** external access must be on (admin.atlassian.com → Apps → Sites → one-atlas-zgpl → Connected
-   apps → Promise Keeper) and your MCP client (e.g. Claude desktop) connected to
-   `https://mcp.atlassian.com/forge/92a1f1fb-2441-4146-9c46-698fd29ecdc3`.
+5. **MCP (scene 6):** already set up on one-atlas-zgpl (Enable tools is on, tested 18 Dec). Your MCP client must be
+   signed in: in Claude Code `/mcp` shows **promise-keeper** as connected; for Claude desktop, add the custom
+   connector `https://mcp.atlassian.com/forge/92a1f1fb-2441-4146-9c46-698fd29ecdc3` and sign in. Ask a test
+   question once before recording.
 6. **Screen:** 1920×1080, browser zoom 100 %, light mode (do one dark-mode shot in scene 3 if time allows), hide
    bookmarks bar, close other tabs, Do Not Disturb on.
 
@@ -92,7 +93,8 @@ own."
 And because it ships an MCP server, any AI assistant, here Claude, can ask what we promised a customer, with the same
 permissions as the person asking."
 
-**If MCP isn't enabled in time:** show the same question in Rovo chat and say "the same tools are exposed over MCP".
+**Fallback if the client misbehaves on the day:** show the same question in Rovo chat and say "the same tools are
+exposed over MCP".
 
 ## 7 · Close (4:15–4:30)
 

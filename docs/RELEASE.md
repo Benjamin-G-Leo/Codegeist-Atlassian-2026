@@ -64,15 +64,19 @@ developer.atlassian.com → My apps → **promise-keeper** → **Distribution** 
 
 Save, then copy the **installation link**: it goes on Devpost and in the README.
 
-## 6. MCP check
+## 6. MCP (done, 18 Dec 2026)
 
-In the terminal: `claude` → `/mcp` → **promise-keeper** → Authenticate → choose **`one-atlas-zgpl`** → Accept.
-Then ask Claude: "What did we promise Acme Corp?"
+1. **Turn on the tools for the site (once per installation; off by default).** admin.atlassian.com → the site's
+   **Site settings** → **Connected apps** → **promise-keeper** → **Details** tab → scroll to the bottom →
+   **Tools** → "Expose tools to MCP-compatible apps" → **Enable tools** → **Enable**. No redeploy needed.
+2. **Connect a client.** In the terminal: `claude` → `/mcp` → **promise-keeper** → Authenticate → the **Site**
+   dropdown now shows **`one-atlas-zgpl`** → Accept.
+3. **Test.** Ask "What did we promise Acme Corp?" → the `find-promises` tool returns the 2 Acme promises with live
+   Jira status. "Which promises are at risk?" → `risk-report` returns the Initech (broken) and Acme SSO (at risk)
+   promises.
 
-**Status (16 Dec 2026): blocked.** The consent page's **Site** dropdown stays empty even with the production install
-in place and sharing on. The MCP endpoint itself answers (401 with OAuth metadata, as expected). Retry after a few
-hours; if still empty, ask on the Atlassian developer community. The Rovo agent offers the same three actions inside
-Jira, so the demo does not depend on MCP.
+**If the Site dropdown on the consent page is empty,** step 1 hasn't been done for that site. That was our blocker
+from 15 to 18 Dec; the setting is on the app's **Details** tab, not under *AI and Rovo*.
 
 ## 7. After recording, before submitting
 

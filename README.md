@@ -78,7 +78,7 @@ Built for **[Atlassian Codegeist 2026](https://codegeist.devpost.com/)**, catego
 | **Issue panel** (on any Jira issue) | "1 customer promise depends on SHOP-4. Moving it can break it." Engineers see the customer impact before they move work. |
 | **Jira comment** | When a promise turns *At risk* or *Broken*, the app comments on the issue causing it and **@mentions the promise owner**. |
 | **Rovo agent** (Rovo chat → Promise Keeper) | Paste meeting notes → it extracts the promises, turns "end of February" into a date, links the Jira keys and logs them after you confirm. Ask "Which promises are at risk?" or "Draft an update for Acme Corp" for an honest customer email grounded in the Jira data. |
-| **MCP server** | The same tools (find promises, risk report, log a promise) for any MCP client, such as Claude, at `https://mcp.atlassian.com/forge/92a1f1fb-2441-4146-9c46-698fd29ecdc3`. |
+| **MCP server** | The same tools (find promises, risk report, log a promise) for any MCP client, such as Claude, at `https://mcp.atlassian.com/forge/92a1f1fb-2441-4146-9c46-698fd29ecdc3`. A site admin turns it on once per site (**Enable tools**); you sign in as yourself and see only what you can see in Jira. |
 
 Promise statuses: **On track** · **At risk** · **Broken** · **Kept** (only a person marks a promise kept).
 
@@ -287,7 +287,7 @@ AGENTS.md                  rules for the AI agents working on this repo
 | 0 · Setup | Plan, agent rules, contract, Forge app, demo site, dev space | ✅ done (14 Dec) |
 | 1 · Core MVP | Promise storage + 7 resolvers · live Jira data + issue search · demo data · dashboard (cards, filters, table) · log/edit form · detail view · issue panel | ✅ done (15 Dec) |
 | 2 · Intelligence | Risk engine + hourly scan + @owner comments · Rovo agent (log from notes, find, risk report, draft update) · Teamwork Graph related context · slipped-promises banner · agent write-up + video script | ✅ done (15 Dec) |
-| 3 · Bonus & release | MCP server (`rovo:mcp`) · Runs on Atlassian eligibility · privacy/terms · production deploy + install on the demo site · sharing link · polish (narrow screens, error and empty states) · screenshots | ✅ deployed; MCP client sign-in blocked (see below) |
+| 3 · Bonus & release | MCP server (`rovo:mcp`), tested from Claude · Runs on Atlassian eligibility · privacy/terms · production deploy + install on the demo site · sharing link · polish (narrow screens, error and empty states) · screenshots | ✅ done (18 Dec) |
 
 Verified on the demo site: moving SHOP-1 to a later sprint and scanning flips *CSV export* to **At risk** and posts
 *"@owner … is now At risk. SHOP-1 is planned for SHOP Sprint 3, which ends 25 Jan 2027, after the promised
@@ -295,15 +295,15 @@ Verified on the demo site: moving SHOP-1 to a later sprint and scanning flips *C
 
 ## What's next
 
-- [ ] MCP: connect an external client (Claude) to the production install and answer "What did we promise Acme Corp?"
-  (blocked: Atlassian's consent page shows no site to choose; retrying, see [`docs/RELEASE.md`](docs/RELEASE.md) §6)
+- [x] MCP: Claude, connected to the production install, answers "What did we promise Acme Corp?" (18 Dec)
 - [x] Polish: dark mode, narrow-screen layout, empty/error states (16 Dec)
 - [x] Screenshots (above); the architecture diagram is the one in [How it works](#how-it-works)
 - [ ] Record the video (≤ 5 min) from [`docs/demo/script.md`](docs/demo/script.md)
 - [ ] Devpost submission with the install link, by **22 Dec 2026, 12:00 PM PT**
 
 Known limits: Teamwork Graph is in Preview (filtering by relation type fails server-side, so we name relations from
-Jira links); MCP is in Preview and needs a production install on the site you connect to.
+Jira links); MCP is in Preview, needs a production install, and a site admin must turn on **Enable tools** for the
+app (Connected apps → the app → Details → Tools; off by default; see [`docs/RELEASE.md`](docs/RELEASE.md) §6).
 
 ---
 
