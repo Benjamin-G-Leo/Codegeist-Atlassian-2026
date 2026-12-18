@@ -44,7 +44,7 @@ Jira doesn't know: **what was promised to a customer, by whom, and for when.**
 **Honest limit:** it only helps with promises that get recorded. That's why logging is quick: a short form, or the
 Rovo agent reading your meeting notes.
 
-Built for **[Atlassian Codegeist 2026](https://codegeist.devpost.com/)**, category *Apps for Business Teams*, on
+Built for **[Atlassian Codegeist 2026](https://codegeist2026.devpost.com/)**, category *Apps for Business Teams*, on
 **Forge**, with **Rovo**, **Teamwork Graph** and an **MCP server**.
 
 > **Status (18 Dec 2026):** the app is finished and live in production (installable from the sharing link). Left:
