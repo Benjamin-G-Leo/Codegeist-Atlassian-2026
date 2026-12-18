@@ -21,16 +21,26 @@ Voiceover (🎙) is written to be read at a calm pace; trim words, not pauses.
 
 ---
 
-## 1 · Problem (0:00–0:30)
+## 1 · Problem (0:00–0:35)
 
-**Show:** title card *Promise Keeper: keep the promises your team makes to customers* → a quick cut of the Jira
-board for **Shop Web**.
+**Show:** title card *Promise Keeper: connect what you promised a customer to the Jira work that delivers it* →
+the Jira board for **Shop Web** → a close-up of SHOP-4 in **SHOP Sprint 3**.
 
-🎙 "Every week, sales and customer success make promises: *'SSO ships by March.'* The work lives in Jira, but the
-promise lives in someone's head or a CRM note. When engineering slips, nobody connects the two, and the customer
-finds out first. Promise Keeper fixes that, inside Jira."
+🎙 "On a sales call, Acme Corp says they'll sign if we support Okta login. Our account manager says: *'We'll have SSO
+by 17 January.'* That's a promise to a customer, and it lives in a call or a CRM note.
 
-## 2 · Log promises from notes (0:30–1:15)
+The work to deliver it lives here, in Jira. A week later, engineering moves part of it to a sprint that ends on the
+25th. Good engineering call, but Jira doesn't know a customer was told the 17th. Nobody tells the account manager,
+and Acme finds out first.
+
+Promise Keeper connects the two. It's for the people who talk to customers: sales, account managers, customer
+success. It never contacts customers itself. It warns *your* team, early, while there's still time to fix the plan
+or reset expectations."
+
+> Why this wording: an early reviewer asked "who are you keeping promises to, and isn't Jira just for tracking work?"
+> This scene answers both in the first 35 seconds. If you need time back, take it from the cut list, not from here.
+
+## 2 · Log promises from notes (0:35–1:15)
 
 **Do:** open **Rovo chat** → switch agent to **Promise Keeper** → paste the notes from
 [`agent-prompt.md`](agent-prompt.md#tested-inputs-use-these-in-the-demo) → the agent lists 2 promises → type

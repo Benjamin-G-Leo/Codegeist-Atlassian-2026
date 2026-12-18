@@ -1,21 +1,55 @@
 # Promise Keeper
 
-**Keep the promises your team makes to customers, inside Jira.**
+**Connects what your company promised a customer to the Jira work that delivers it, and warns the person who made
+the promise before it breaks.**
 
-Sales, customer success and support people make promises every week: *"SSO ships by March."* The work lives in Jira,
-but the promise lives in someone's head, a CRM note or a Confluence page. When engineering moves that work to a later
-sprint, nobody connects the two, and the customer finds out first.
+### Who it's for
 
-Promise Keeper records every promise (what, for which customer, by when), links it to the Jira issues that deliver it,
-**checks that work every hour**, and warns the promise owner the moment a promise is at risk, with the reason and a
-drafted, honest customer update.
+The people who talk to customers: **sales, account managers, customer success and support.** It's an internal tool.
+**It never contacts customers.** It alerts your own team, and when a promise is in trouble it drafts an honest update
+that the promise owner reviews and sends themselves.
+
+### The problem, in one example
+
+On a sales call, Acme Corp says they'll sign if the product supports Okta login. The account manager answers:
+*"We'll have SSO by 17 January."* That sentence is a **promise**, and it lives in a call, an email or a CRM note.
+
+The work to deliver it lives in Jira: SHOP-3 (SSO login) and SHOP-4 (the admin screen). A week later the engineering
+lead moves SHOP-4 to Sprint 3, which ends 25 January. That's a sensible engineering decision, but Jira has no idea
+that a customer was told "17 January". Nobody tells the account manager. **Acme finds out first**, when they ask
+"where's SSO?"
+
+### What Promise Keeper does
+
+1. **Record the promise:** what, for which customer, by when, and who owns it. Type it in, or paste meeting notes into
+   the Rovo agent and it pulls the promises out for you.
+2. **Link it to the Jira issues** that deliver it.
+3. **Watch that work every hour:** issue status, sprint end dates, release dates and blockers.
+4. **Warn the owner early:** the promise turns *At risk*, the owner is @mentioned on the Jira issue that caused it,
+   and engineers see "1 customer promise depends on this issue" before they move it.
+
+### Why not just use Jira due dates?
+
+Jira is built to track **work**, and it does that well. Promise Keeper doesn't replace it; it adds the one thing
+Jira doesn't know: **what was promised to a customer, by whom, and for when.**
+
+| With plain Jira (due date + a "customer" label) | With Promise Keeper |
+|---|---|
+| One due date per issue | One promise can depend on several issues |
+| No view of everything promised to one customer | "What have we promised Acme?" on one screen |
+| A due date doesn't notice that the sprint or release moved later | Risk worked out from sprint end dates, release dates and blockers |
+| Alerts go to the developer assigned to the issue | Alerts go to the **person who made the promise** |
+| Engineers can't see the customer impact of moving an issue | The issue panel shows which customer promises depend on it |
+
+**Honest limit:** it only helps with promises that get recorded. That's why logging is quick: a short form, or the
+Rovo agent reading your meeting notes.
 
 Built for **[Atlassian Codegeist 2026](https://codegeist.devpost.com/)**, category *Apps for Business Teams*, on
 **Forge**, with **Rovo**, **Teamwork Graph** and an **MCP server**.
 
-> **Status (15 Dec 2026):** core app, risk engine, Rovo agent, Teamwork Graph context and MCP server are built and
-> working on our demo site. Production is deployed and shareable. Remaining: polish, video, submission by
-> **22 Dec 2026, 12:00 PM PT**. See [Progress](#progress) and [What's next](#whats-next).
+> **Status (18 Dec 2026):** the app is finished and live in production (installable from the sharing link). Left:
+> the demo video and the Devpost submission, by **22 Dec 2026, 12:00 PM PT**. See [Progress](#progress) and
+> [What's next](#whats-next).
 
 ---
 
