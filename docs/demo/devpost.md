@@ -1,28 +1,9 @@
-# Devpost submission: PromiseLine
+# Devpost submission: working notes
 
-Ready-to-paste text for **[Codegeist 2026](https://codegeist2026.devpost.com/)**. Each section below is one field
-(or part of one) on the *Enter a Submission* form. Replace the two `‹…›` placeholders before submitting.
-
-**Checked against the official 2026 rules (18 Dec 2026):**
-- **Deadline:** Tue 22 Dec 2026, **12:00 PM Pacific**. Devpost lets you save a draft first; nothing can change after the
-  deadline.
-- **Required:**
-  - **Video:** under 5 minutes, on **YouTube**, public.
-  - **Install link,** with **complete set-up instructions for judges.**
-  - **A text description.**
-  - **How the app meets the technology requirement.**
-  - **Category and bonus prizes,** with a write-up for each bonus.
-- **Judging:** five equally weighted criteria.
-  - **Technological implementation:** real and non-trivial, not one hard-coded path.
-  - **Design:** a complete, coherent product.
-  - **Potential impact:** a real problem for a real audience.
-  - **Innovation.**
-  - **Presentation:** the video shows it end to end and says who it's for and why it matters.
-- **Prizes:** one entry can win **one grand prize and one bonus prize**. We select three bonus categories; the judges
-  pick at most one.
-- **"Runs on Atlassian" is not a 2026 bonus prize.** We mention it as a trust point, not as a prize entry.
-
----
+> **Submitted on 22 December 2026.** The final text is on [Devpost](https://devpost.com/software/promise-keeper-0aukxc) and
+> the video is on [YouTube](https://youtu.be/HorZeSEWx70). This page is the longer draft we worked from, so some wording
+> differs. The form accepts one bonus prize, and we entered **Best Agents**; the MCP and Teamwork Graph notes describe how
+> those features work.
 
 ## Project name
 
@@ -39,19 +20,18 @@ PromiseLine
 
 **Apps for Business Teams**: the rules name sales and support among its audiences, and those are exactly our users.
 
-## Bonus prizes to select
+## Bonus prize features
 
-- [x] **Best Agents (Rovo/Assignable agents):** `rovo:agent` + three reusable `action` modules
-- [x] **Best app with Atlassian MCP:** `rovo:mcp` exposing the same three tools
-- [x] **Best apps with Teamwork Graph integration:** consumes the Teamwork Graph API
-- [ ] Best Marketplace published app: not entered (not published)
+- **Best Agents (Rovo/Assignable agents):** `rovo:agent` + three reusable `action` modules
+- **Best app with Atlassian MCP:** `rovo:mcp` exposing the same three tools
+- **Best apps with Teamwork Graph integration:** consumes the Teamwork Graph API
 
 ## Links
 
 | Field | Value |
 |---|---|
-| Video (YouTube, public) | ‹YouTube link› |
-| Installation link (Jira) | ‹install link: developer console → PromiseLine → Distribution› |
+| Video | https://youtu.be/HorZeSEWx70 |
+| Installation link (Jira) | In the submission form, for judges |
 | Source code | https://github.com/Benjamin-G-Leo/Codegeist-Atlassian-2026 |
 | MCP endpoint | https://mcp.atlassian.com/forge/92a1f1fb-2441-4146-9c46-698fd29ecdc3 |
 
@@ -253,7 +233,7 @@ PromiseLine **consumes** the Teamwork Graph API to answer *"what else could brea
 **You need:** a Jira Cloud site where you're an **org admin**, with **Jira Software (Scrum)** and **Rovo** enabled.
 
 **1. Install (about 2 minutes)**
-1. Open the installation link: ‹install link›.
+1. Open the installation link from the submission.
 2. Choose your site and approve the permissions. Teamwork Graph's read scopes need an org admin.
 3. In Jira, open **Apps → Promises**.
 
@@ -288,14 +268,3 @@ Open **Ask Rovo**, switch to the **PromiseLine** agent, then try:
 
 **Without demo data:** click **Log promise**, enter a customer, a title and a date, and link any of your own issues.
 The status and reason appear as soon as you save.
-
----
-
-## Before you submit (checklist)
-
-- [ ] Video recorded from `docs/demo/script.md`, under 5:00, uploaded to **YouTube** as **Public**; link pasted above.
-- [ ] Install link pasted above and tested in a private window.
-- [x] Demo mode stays on in production; Reset never touches promises people logged themselves.
-- [ ] Category: Apps for Business Teams. Bonuses: Agents, MCP, Teamwork Graph.
-- [ ] Both team members added to the Devpost submission.
-- [ ] Submitted (not just saved as a draft) before **22 Dec 2026, 12:00 PM PT**.
