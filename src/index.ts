@@ -17,7 +17,7 @@ resolver.define('ping', () => {
 
 registerPromiseResolvers(resolver);
 
-// Demo-data loader: only where the SEED_ENABLED variable is "true" (never left on in production).
+// Demo-data loader: only where the SEED_ENABLED variable is "true". It replaces only the demo promises.
 const seedEnabled = () => process.env.SEED_ENABLED === 'true';
 
 resolver.define('getAppInfo', () => ({ seedEnabled: seedEnabled() }));
@@ -31,7 +31,7 @@ resolver.define('seedDemo', async () => {
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
     log('seed.failed', { message });
-    throw new Error(`Demo data failed: ${message}`);
+    throw new Error(`Could not load the demo data. ${message}`);
   }
 });
 
