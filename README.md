@@ -1,4 +1,6 @@
-# Promise Keeper
+# PromiseLine
+
+*(Called "Promise Keeper" until 22 Dec 2026. Internal IDs such as `promise-keeper-agent` keep the old name so existing installs don't break.)*
 
 **Connects what your company promised a customer to the Jira work that delivers it, and warns the person who made
 the promise before it breaks.**
@@ -19,7 +21,7 @@ lead moves SHOP-4 to Sprint 3, which ends 25 January. That's a sensible engineer
 that a customer was told "17 January". Nobody tells the account manager. **Acme finds out first**, when they ask
 "where's SSO?"
 
-### What Promise Keeper does
+### What PromiseLine does
 
 1. **Record the promise:** what, for which customer, by when, and who owns it. Type it in, or paste meeting notes into
    the Rovo agent and it pulls the promises out for you.
@@ -30,10 +32,10 @@ that a customer was told "17 January". Nobody tells the account manager. **Acme 
 
 ### Why not just use Jira due dates?
 
-Jira is built to track **work**, and it does that well. Promise Keeper doesn't replace it; it adds the one thing
+Jira is built to track **work**, and it does that well. PromiseLine doesn't replace it; it adds the one thing
 Jira doesn't know: **what was promised to a customer, by whom, and for when.**
 
-| With plain Jira (due date + a "customer" label) | With Promise Keeper |
+| With plain Jira (due date + a "customer" label) | With PromiseLine |
 |---|---|
 | One due date per issue | One promise can depend on several issues |
 | No view of everything promised to one customer | "What have we promised Acme?" on one screen |
@@ -77,7 +79,7 @@ Built for **[Atlassian Codegeist 2026](https://codegeist2026.devpost.com/)**, ca
 | **Promise details** | Why it's at risk, the linked Jira work with live status, sprint end and release date (late ones highlighted), **related work from Teamwork Graph** (e.g. "is blocked by SHOP-3"), and a history timeline of every status change. |
 | **Issue panel** (on any Jira issue) | "1 customer promise depends on SHOP-4. Moving it can break it." Engineers see the customer impact before they move work. |
 | **Jira comment** | When a promise turns *At risk* or *Broken*, the app comments on the issue causing it and **@mentions the promise owner**. |
-| **Rovo agent** (Rovo chat → Promise Keeper) | Paste meeting notes → it extracts the promises, turns "end of February" into a date, links the Jira keys and logs them after you confirm. Ask "Which promises are at risk?" or "Draft an update for Acme Corp" for an honest customer email grounded in the Jira data. |
+| **Rovo agent** (Rovo chat → PromiseLine) | Paste meeting notes → it extracts the promises, turns "end of February" into a date, links the Jira keys and logs them after you confirm. Ask "Which promises are at risk?" or "Draft an update for Acme Corp" for an honest customer email grounded in the Jira data. |
 | **MCP server** | The same tools (find promises, risk report, log a promise) for any MCP client, such as Claude, at `https://mcp.atlassian.com/forge/92a1f1fb-2441-4146-9c46-698fd29ecdc3`. A site admin turns it on once per site (**Enable tools**); you sign in as yourself and see only what you can see in Jira. |
 
 Promise statuses: **On track** · **At risk** · **Broken** · **Kept** (only a person marks a promise kept).

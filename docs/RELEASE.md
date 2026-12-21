@@ -50,13 +50,13 @@ Expected: "Demo data ready: 6 sample promises for Acme Corp, Globex and Initech.
 
 ## 5. Turn on sharing (done: Sharing with anyone)
 
-developer.atlassian.com → My apps → **promise-keeper** → **Distribution** → **Edit** →
+developer.atlassian.com → My apps → **PromiseLine** → **Distribution** → **Edit** →
 
 | Field | Value |
 |---|---|
 | Distribution status | **Sharing** |
 | Install this app onto | **Jira** |
-| Company / department | Promise Keeper (Codegeist 2026 team) |
+| Company / department | PromiseLine (Codegeist 2026 team) |
 | Customer support contact | https://github.com/Benjamin-G-Leo/Codegeist-Atlassian-2026/issues |
 | Privacy policy | https://github.com/Benjamin-G-Leo/Codegeist-Atlassian-2026/blob/main/docs/legal/privacy.md |
 | Terms of service | https://github.com/Benjamin-G-Leo/Codegeist-Atlassian-2026/blob/main/docs/legal/terms.md |
@@ -67,7 +67,7 @@ Save, then copy the **installation link**: it goes on Devpost and in the README.
 ## 6. MCP (done, 18 Dec 2026)
 
 1. **Turn on the tools for the site (once per installation; off by default).** admin.atlassian.com → the site's
-   **Site settings** → **Connected apps** → **promise-keeper** → **Details** tab → scroll to the bottom →
+   **Site settings** → **Connected apps** → **PromiseLine** → **Details** tab → scroll to the bottom →
    **Tools** → "Expose tools to MCP-compatible apps" → **Enable tools** → **Enable**. No redeploy needed.
 2. **Connect a client.** In the terminal: `claude` → `/mcp` → **promise-keeper** → Authenticate → the **Site**
    dropdown now shows **`one-atlas-zgpl`** → Accept.

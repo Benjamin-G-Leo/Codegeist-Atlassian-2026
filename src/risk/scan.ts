@@ -35,7 +35,7 @@ async function commentOnIssue(issueKey: string, promise: CustomerPromise, verdic
           { type: 'mention', attrs: { id: promise.ownerAccountId } },
           {
             type: 'text',
-            text: ` heads-up from Promise Keeper: the promise to ${promise.customer}, "${promise.title}" (due ${prettyDate(promise.dueDate)}), is now `,
+            text: ` heads-up from PromiseLine: the promise to ${promise.customer}, "${promise.title}" (due ${prettyDate(promise.dueDate)}), is now `,
           },
           { type: 'text', text: LABEL[verdict.status], marks: [{ type: 'strong' }] },
           { type: 'text', text: '.' },

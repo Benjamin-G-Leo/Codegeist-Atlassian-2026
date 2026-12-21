@@ -1,4 +1,4 @@
-# Devpost submission: Promise Keeper
+# Devpost submission: PromiseLine
 
 Ready-to-paste text for **[Codegeist 2026](https://codegeist2026.devpost.com/)**. Each section below is one field
 (or part of one) on the *Enter a Submission* form. Replace the two `‹…›` placeholders before submitting.
@@ -26,7 +26,7 @@ Ready-to-paste text for **[Codegeist 2026](https://codegeist2026.devpost.com/)**
 
 ## Project name
 
-Promise Keeper
+PromiseLine
 
 ## Elevator pitch (Devpost limit: 200 characters)
 
@@ -51,7 +51,7 @@ Promise Keeper
 | Field | Value |
 |---|---|
 | Video (YouTube, public) | ‹YouTube link› |
-| Installation link (Jira) | ‹install link: developer console → promise-keeper → Distribution› |
+| Installation link (Jira) | ‹install link: developer console → PromiseLine → Distribution› |
 | Source code | https://github.com/Benjamin-G-Leo/Codegeist-Atlassian-2026 |
 | MCP endpoint | https://mcp.atlassian.com/forge/92a1f1fb-2441-4146-9c46-698fd29ecdc3 |
 
@@ -67,10 +67,10 @@ Promise Keeper
 ### Inspiration
 
 On a sales call, a customer says they'll sign if the product supports Okta login. The account manager answers:
-*"We'll have SSO by 17 January."* That's a promise, and it lives in a call, an email or a CRM note.
+*"We'll have SSO by 23 January."* That's a promise, and it lives in a call, an email or a CRM note.
 
 The work to deliver it lives in Jira. A week later the engineering lead moves part of it to a sprint that ends on the
-25th. It's a good engineering decision, but Jira has no idea that a customer was told the 17th. Nobody tells the
+31st. It's a good engineering decision, but Jira has no idea that a customer was told the 23rd. Nobody tells the
 account manager, and **the customer finds out first.**
 
 Jira is excellent at tracking work. What it doesn't know is **what was promised to a customer, by whom, and for when.**
@@ -78,7 +78,7 @@ We built the missing link.
 
 ### What it does
 
-Promise Keeper is an internal tool for the people who talk to customers: **sales, account managers, customer success
+PromiseLine is an internal tool for the people who talk to customers: **sales, account managers, customer success
 and support.** It never contacts customers itself.
 
 1. **Record the promise:** what, for which customer, by when, and who owns it. Type it into a short form, or paste
@@ -88,7 +88,7 @@ and support.** It never contacts customers itself.
 3. **Watch that work every hour:** issue status, **sprint end dates**, **release dates** and **blockers found through
    Teamwork Graph**.
 4. **Warn the owner early:** the promise turns *At risk* or *Broken* with a plain-English reason. For example:
-   *"SHOP-4 is planned for SHOP Sprint 3, which ends 25 Jan 2027, after the promised 17 Jan 2027."* The **promise
+   *"SHOP-4 is planned for SHOP Sprint 3, which ends 31 Jan 2027, after the promised 23 Jan 2027."* The **promise
    owner is @mentioned on the Jira issue that caused it.**
 5. **Engineers see the impact before they move work:** an issue panel on every Jira issue says *"1 customer promise
    depends on SHOP-4. Moving it can break it."*
@@ -123,7 +123,7 @@ and support.** It never contacts customers itself.
 - **Live Jira data:** read **as the signed-in user** (`asUser`), so people only see what they're allowed to see. The
   hourly scan reads **as the app** (`asApp`). Sprint data comes from the Jira Software Agile API, and releases from fix
   versions.
-- **Risk engine:** a pure, unit-tested rules function decides each promise's status and writes the reason. It runs
+- **Risk engine:** a pure, tested rules function decides each promise's status and writes the reason. It runs
   hourly, on **Scan now**, and whenever a promise is created or edited. A change is saved with a history entry. If the
   promise got worse, the app comments on the issue causing it and @mentions the owner.
 - **Teamwork Graph:** for each promise's issues, the curated `jiraWorkItemHierarchy` query (run as the user) finds
@@ -173,7 +173,7 @@ and support.** It never contacts customers itself.
 - A written UI/backend contract and clear ownership rules let two humans and two AI agents work in parallel without
   stepping on each other.
 
-### What's next for Promise Keeper
+### What's next for PromiseLine
 
 - **Capture promises where they're made:** from Confluence meeting notes, Jira Service Management tickets, and CRM
   notes through Teamwork Graph connectors.
@@ -185,7 +185,7 @@ and support.** It never contacts customers itself.
 
 ## How the project meets the technology requirement
 
-Promise Keeper is a Forge app (manifest, Node.js 24 runtime, Custom UI) that integrates with **Jira**, **Rovo** and
+PromiseLine is a Forge app (manifest, Node.js 24 runtime, Custom UI) that integrates with **Jira**, **Rovo** and
 **Teamwork Graph**:
 
 - **Jira:**
@@ -205,7 +205,7 @@ Promise Keeper is a Forge app (manifest, Node.js 24 runtime, Custom UI) that int
 
 ### Best Agents (Rovo)
 
-The **Promise Keeper** Rovo agent (`rovo:agent`) uses three reusable `action` modules that other agents can call:
+The **PromiseLine** Rovo agent (`rovo:agent`) uses three reusable `action` modules that other agents can call:
 
 | Action | Verb | What it does |
 |---|---|---|
@@ -237,7 +237,7 @@ server at `https://mcp.atlassian.com/forge/92a1f1fb-2441-4146-9c46-698fd29ecdc3`
 
 ### Best apps with Teamwork Graph integration
 
-Promise Keeper **consumes** the Teamwork Graph API to answer *"what else could break this promise?"*
+PromiseLine **consumes** the Teamwork Graph API to answer *"what else could break this promise?"*
 
 - In a promise's detail view, the **Related context** section runs the curated `jiraWorkItemHierarchy` query (as the
   user) for each linked issue.
@@ -273,7 +273,7 @@ Promise Keeper **consumes** the Teamwork Graph API to answer *"what else could b
 3. **Issue panel:** on **SHOP-4**, click the apps icon under the title → **Customer promises**.
 
 **4. Rovo agent**
-Open **Ask Rovo**, switch to the **Promise Keeper** agent, then try:
+Open **Ask Rovo**, switch to the **PromiseLine** agent, then try:
 - *"Which customer promises are at risk or broken?"*
 - *"Draft an update for Acme Corp."*
 - Paste notes, e.g. *"Call with Globex: we promised the bulk order API by end of January, tracked in SHOP-5."* The agent
@@ -281,7 +281,7 @@ Open **Ask Rovo**, switch to the **Promise Keeper** agent, then try:
 
 **5. MCP (optional)**
 1. Turn on the tools for your site: admin.atlassian.com → your site's **Site settings** → **Connected apps** →
-   **promise-keeper** → **Details** → bottom of the page, **Tools** → **Enable tools**.
+   **PromiseLine** → **Details** → bottom of the page, **Tools** → **Enable tools**.
 2. In an MCP client (e.g. Claude), add the server `https://mcp.atlassian.com/forge/92a1f1fb-2441-4146-9c46-698fd29ecdc3`,
    sign in and choose your site.
 3. Ask *"What did we promise Acme Corp?"*

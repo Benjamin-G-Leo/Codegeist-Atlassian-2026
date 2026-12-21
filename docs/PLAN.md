@@ -1,4 +1,4 @@
-# Promise Keeper — Team Plan (Codegeist 2026)
+# PromiseLine — Team Plan (Codegeist 2026)
 
 > **Deadline: Tuesday 22 Dec 2026, 12:00 PM PT** (per Atlassian's community announcement — confirm on Devpost).
 > Re-planned on 14 Dec (setup started 2 days late) → **8 days**. Submission-ready on **21 Dec**; 22 Dec morning is buffer.
@@ -34,7 +34,7 @@ and review open frontend PRs. Remove the "Solo mode" section from `AGENTS.md` an
 
 ## 1. The product
 
-Sales, customer-success and support people make promises to customers ("SSO ships by March"). The work lives in Jira; the promise lives in someone's head, a CRM note or a Confluence page. **Promise Keeper** records every promise (who, what, by when, which customer), links it to the Jira work that delivers it, watches that work on a schedule, and warns the owner *before* the customer notices a slip — with a drafted customer update ready to send.
+Sales, customer-success and support people make promises to customers ("SSO ships by March"). The work lives in Jira; the promise lives in someone's head, a CRM note or a Confluence page. **PromiseLine** records every promise (who, what, by when, which customer), links it to the Jira work that delivers it, watches that work on a schedule, and warns the owner *before* the customer notices a slip — with a drafted customer update ready to send.
 
 ### What the demo must show
 1. Paste meeting notes into the Rovo agent → it extracts promises and links them to Jira issues.
@@ -128,7 +128,7 @@ Human assigns issue #14 → tells their agent "work on #14"
 
 ### Accounts
 - [ ] Atlassian account ×2. Demo site: `forge site provision` (the web signup asks for a corporate email; the CLI doesn't)
-- [ ] Developer Space "Promise Keeper" (created) — add friend as app contributor in the developer console
+- [ ] Developer Space "PromiseLine" (created) — add friend as app contributor in the developer console
 - [ ] Rovo enabled on the demo site
 - [ ] Teamwork Graph API access/scopes (EAP/Preview — check)
 - [ ] Site admin on demo site (to enable external MCP access)

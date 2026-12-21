@@ -1,4 +1,4 @@
-# Promise Keeper: Rovo agent
+# PromiseLine: Rovo agent
 
 The agent lives in `manifest.yml` (`rovo:agent` → `promise-keeper-agent`). This page explains what it does, why the
 prompt says what it says, and gives tested inputs for the demo. If you change the prompt, change it in the manifest
