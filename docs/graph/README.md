@@ -3,10 +3,10 @@
 A map of the whole project: every function, data type, screen, document and idea, and how they connect. It's the
 quickest way to see how PromiseLine fits together without reading every file.
 
-![Map of PromiseLine: eight coloured groups of connected nodes](preview.jpg)
+[![Map of PromiseLine: eight coloured groups of connected nodes](preview.jpg)](https://benjamin-g-leo.github.io/Codegeist-Atlassian-2026/graph/graph.html)
 
-**Explore it yourself:** open [`graph.html`](graph.html), click **Download raw file**, then open the file in your browser.
-You can search for a name, click a dot to see its connections, or untick groups to focus on one part.
+**[Open the interactive map](https://benjamin-g-leo.github.io/Codegeist-Atlassian-2026/graph/graph.html)** to explore it yourself. Search for a name, click a dot to see its connections, or
+untick groups to focus on one part.
 
 ## The eight groups
 
