@@ -1,0 +1,19 @@
+# Keep the knowledge graph about how PromiseLine works: leave out config, generated files and pictures
+package.json
+package-lock.json
+tsconfig.json
+vite.config.ts
+vite-env.d.ts
+*.tsbuildinfo
+build/
+docs/graph/
+docs/demo/mockups/
+docs/demo/screenshots/
+docs/demo/video/
+docs/demo/devpost.md
+static/dashboard/public/
+.github/
+CLAUDE.md
+GEMINI.md
+static/dashboard/index.html
+static/issue-panel/index.html

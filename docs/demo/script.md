@@ -1,5 +1,8 @@
 # Demo video script (target 4:30, hard limit 5:00)
 
+> **The published video is [on YouTube](https://youtu.be/HorZeSEWx70) (3:31).** It follows this outline with a tighter
+> script, plus sections on what PromiseLine is, how it works and how it compares.
+
 Every scene below was run on the dev site on 15 Dec. Record each scene as its own clip; stitch them in the editor.
 Voiceover (🎙) is written to be read at a calm pace; trim words, not pauses.
 
