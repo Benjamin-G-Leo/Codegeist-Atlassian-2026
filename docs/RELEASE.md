@@ -46,7 +46,7 @@ Approve the scopes when asked (you're the org admin, which Teamwork Graph needs)
 ## 4. Load demo data
 
 On the production site: Apps → **Promises** → purple **Demo mode** bar → **Reset demo data**.
-Expected: "Demo data reset: 6 promises for Acme Corp, Globex and Initech."
+Expected: "Demo data ready: 6 sample promises for Acme Corp, Globex and Initech."
 
 ## 5. Turn on sharing (done: Sharing with anyone)
 
@@ -78,7 +78,12 @@ Save, then copy the **installation link**: it goes on Devpost and in the README.
 **If the Site dropdown on the consent page is empty,** step 1 hasn't been done for that site. That was our blocker
 from 15 to 18 Dec; the setting is on the app's **Details** tab, not under *AI and Rovo*.
 
-## 7. After recording, before submitting
+## 7. Demo mode stays on for judging
+
+`SEED_ENABLED` stays **on** in production so judges can click **Load demo data** on their own site. Reset replaces
+only the six `demo-…` promises and never touches promises people logged themselves.
+
+After judging ends (3 Feb 2027), turn it off:
 
 ```bash
 forge variables unset SEED_ENABLED -e production
@@ -86,7 +91,6 @@ forge variables unset SEED_ENABLED -e production
 ```bash
 forge deploy -e production
 ```
-This hides the demo-data bar for judges. (Re-run step 2 + deploy if you need to reset the demo again.)
 
 ## Rollback
 

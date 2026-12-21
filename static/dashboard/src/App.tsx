@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import Button from '@atlaskit/button/new';
 import EmptyState from '@atlaskit/empty-state';
 import Heading from '@atlaskit/heading';
+import ModalDialog, { ModalBody, ModalFooter, ModalHeader, ModalTitle, ModalTransition } from '@atlaskit/modal-dialog';
 import SectionMessage, { SectionMessageAction } from '@atlaskit/section-message';
 import Spinner from '@atlaskit/spinner';
 import { token } from '@atlaskit/tokens';
@@ -32,6 +33,7 @@ export function App() {
   const [detailId, setDetailId] = useState<string>();
   const [seedEnabled, setSeedEnabled] = useState(false);
   const [seeding, setSeeding] = useState(false);
+  const [confirmReset, setConfirmReset] = useState(false);
 
   // Load everything once; filters apply in the browser so switching them is instant.
   const load = useCallback(async () => {
@@ -113,12 +115,13 @@ export function App() {
   };
 
   const handleSeed = async () => {
+    setConfirmReset(false);
     setSeeding(true);
     setNotice(null);
     setActionError(null);
     try {
       const res = await seedDemo();
-      setNotice(`Demo data reset: ${res.promises} promises for Acme Corp, Globex and Initech.`);
+      setNotice(`Demo data ready: ${res.promises} sample promises for Acme Corp, Globex and Initech.`);
       await load();
     } catch (err) {
       setActionError(err instanceof Error ? err.message : 'Could not load demo data');
@@ -188,7 +191,7 @@ export function App() {
         </div>
       </div>
 
-      {seedEnabled ? (
+      {seedEnabled && !loading && promises.length ? (
         <div
           style={{
             display: 'flex',
@@ -203,8 +206,8 @@ export function App() {
             fontSize: 13,
           }}
         >
-          <span>Demo mode: this site can load sample promises for the SHOP project.</span>
-          <Button spacing="compact" isLoading={seeding} onClick={() => void handleSeed()}>
+          <span>Sample data is available for the SHOP space. Resetting it keeps your own promises.</span>
+          <Button spacing="compact" isLoading={seeding} onClick={() => setConfirmReset(true)}>
             Reset demo data
           </Button>
         </div>
@@ -276,7 +279,10 @@ export function App() {
       ) : promises.length === 0 ? (
         <EmptyState
           header="No promises yet"
-          description="Log what you told a customer and link the Jira work that delivers it. We'll warn you before it slips."
+          description={
+            "Log what you told a customer and link the Jira work that delivers it. We'll warn you before it slips." +
+            (seedEnabled ? ' To explore with sample data, create a Scrum space with the key SHOP, then load it here.' : '')
+          }
           primaryAction={
             <Button appearance="primary" onClick={() => setForm({ open: true })}>
               Log your first promise
@@ -310,6 +316,28 @@ export function App() {
           />
         </>
       )}
+
+      <ModalTransition>
+        {confirmReset ? (
+          <ModalDialog onClose={() => setConfirmReset(false)} width="small">
+            <ModalHeader>
+              <ModalTitle>Reset the demo data?</ModalTitle>
+            </ModalHeader>
+            <ModalBody>
+              The six sample promises and the SHOP sample issues go back to their starting state. Promises you logged
+              yourself are kept.
+            </ModalBody>
+            <ModalFooter>
+              <Button appearance="subtle" onClick={() => setConfirmReset(false)}>
+                Cancel
+              </Button>
+              <Button appearance="primary" onClick={() => void handleSeed()}>
+                Reset demo data
+              </Button>
+            </ModalFooter>
+          </ModalDialog>
+        ) : null}
+      </ModalTransition>
 
       <PromiseDetailModal
         promiseId={detailId}

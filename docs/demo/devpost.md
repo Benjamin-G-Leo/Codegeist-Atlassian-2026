@@ -259,11 +259,11 @@ Promise Keeper **consumes** the Teamwork Graph API to answer *"what else could b
 
 **2. Load the demo data (about 1 minute, optional but recommended)**
 1. Create a **Scrum** space named **Shop Web** with the key **SHOP**: Spaces → Create → Scrum → Key: `SHOP`.
-2. Open **Apps → Promises** and click **Load demo data** (or **Reset demo data** on the purple Demo mode bar).
+2. Open **Apps → Promises** and click **Load demo data** (**Reset demo data** on the purple bar once promises exist).
 
    This creates SHOP Sprints 1 to 3, issues SHOP-1 to SHOP-10, and six promises for *Acme Corp*, *Globex* and
    *Initech* in every status. Due dates are relative to today, so one promise is always *At risk* and one *Broken*.
-   Clicking it again resets everything.
+   Clicking it again resets the sample data and keeps promises you logged yourself.
 
 **3. Try the core loop (about 2 minutes)**
 1. **Dashboard:** customer cards, filters and the table. Click **SSO with Okta** to see the reason, the late sprint
@@ -295,9 +295,7 @@ The status and reason appear as soon as you save.
 
 - [ ] Video recorded from `docs/demo/script.md`, under 5:00, uploaded to **YouTube** as **Public**; link pasted above.
 - [ ] Install link pasted above and tested in a private window.
-- [ ] Decide on demo mode. The testing instructions above **use the Load demo data button**, which only shows while
-      `SEED_ENABLED` is on in production. Either keep it on (recommended, so judges can load the demo in a minute),
-      or turn it off and delete section 2 of the testing instructions.
+- [x] Demo mode stays on in production; Reset never touches promises people logged themselves.
 - [ ] Category: Apps for Business Teams. Bonuses: Agents, MCP, Teamwork Graph.
 - [ ] Both team members added to the Devpost submission.
 - [ ] Submitted (not just saved as a draft) before **22 Dec 2026, 12:00 PM PT**.

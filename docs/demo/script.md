@@ -11,7 +11,7 @@ Voiceover (🎙) is written to be read at a calm pace; trim words, not pauses.
    resetting and record while it's scrolled away.
 2. **Open the dashboard once** (Apps → Promises), then close it. This resets "since you last looked", so the banner
    in scene 4 shows only the new slip.
-3. **Delete demo leftovers:** if Umbrella Inc / Globex webhook promises exist from a rehearsal, re-run the seed.
+3. **Delete demo leftovers:** a reset keeps promises logged during a rehearsal (Umbrella Inc, Globex webhooks); mark those as kept or filter them out.
 4. **Rovo chat:** start a *new chat* with the Promise Keeper agent so old messages aren't visible.
 5. **MCP (scene 6):** already set up on one-atlas-zgpl (Enable tools is on, tested 18 Dec). Your MCP client must be
    signed in: in Claude Code `/mcp` shows **promise-keeper** as connected; for Claude desktop, add the custom

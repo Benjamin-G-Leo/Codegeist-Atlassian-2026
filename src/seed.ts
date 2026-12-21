@@ -1,5 +1,4 @@
 import api, { route } from '@forge/api';
-import { randomUUID } from 'node:crypto';
 import type { CustomerPromise, PromiseStatus } from './types';
 import { findPromises, removePromise, savePromise } from './storage/promises';
 import { getUserName } from './lib/jira';
@@ -8,7 +7,8 @@ import { getUserName } from './lib/jira';
  * Demo data for the SHOP project (issue #10). Run from the dashboard's "Load demo data" button, which only
  * appears where the SEED_ENABLED variable is "true" (see docs/RELEASE.md). No web trigger, so nothing can call
  * it from outside Atlassian and the app stays eligible for Runs on Atlassian.
- * Safe to re-run: reuses sprints and issues by name, and replaces all promises.
+ * Safe to re-run: reuses sprints and issues by name, and replaces only the demo promises. They have fixed IDs
+ * (`demo-…`), so promises people logged themselves are never touched.
  */
 
 const PROJECT = 'SHOP';
@@ -36,6 +36,7 @@ const ISSUES: SeedIssue[] = [
 ];
 
 interface SeedPromise {
+  id: string; // fixed, so a reset overwrites this record and nothing else
   title: string;
   customer: string;
   dueInDays: number;
@@ -48,6 +49,7 @@ interface SeedPromise {
 
 const PROMISES: SeedPromise[] = [
   {
+    id: 'demo-csv-export',
     title: 'CSV export available',
     customer: 'Acme Corp',
     dueInDays: 21,
@@ -57,6 +59,7 @@ const PROMISES: SeedPromise[] = [
     description: 'Promised on the Q4 renewal call; Acme finance exports orders every month.',
   },
   {
+    id: 'demo-sso',
     title: 'SSO with Okta',
     customer: 'Acme Corp',
     dueInDays: 33,
@@ -66,6 +69,7 @@ const PROMISES: SeedPromise[] = [
     source: 'confluence',
   },
   {
+    id: 'demo-bulk-api',
     title: 'Bulk order API',
     customer: 'Globex',
     dueInDays: 30,
@@ -74,6 +78,7 @@ const PROMISES: SeedPromise[] = [
     source: 'agent',
   },
   {
+    id: 'demo-dark-mode',
     title: 'Dark mode for the admin',
     customer: 'Globex',
     dueInDays: -5,
@@ -82,6 +87,7 @@ const PROMISES: SeedPromise[] = [
     source: 'manual',
   },
   {
+    id: 'demo-invoice-pdfs',
     title: 'Branded invoice PDFs',
     customer: 'Initech',
     dueInDays: -2,
@@ -91,6 +97,7 @@ const PROMISES: SeedPromise[] = [
     source: 'jsm',
   },
   {
+    id: 'demo-search',
     title: 'Faster product search',
     customer: 'Initech',
     dueInDays: 45,
@@ -204,9 +211,25 @@ async function ensureBlocks(blocker: string, blocked: string): Promise<void> {
   });
 }
 
+/**
+ * Demo promises saved before they had fixed IDs. The old seed dated them 20 days back, so they claim to be older
+ * than the app itself (first released 15 Dec 2026); no promise a person logged can match that.
+ */
+function isLegacyDemo(p: CustomerPromise): boolean {
+  return (
+    !p.id.startsWith('demo-') &&
+    p.createdAt < '2026-12-15' &&
+    PROMISES.some((s) => s.title === p.title && s.customer === p.customer)
+  );
+}
+
+const NEEDS_SHOP = 'Create a Scrum space with the key SHOP first, then try again.';
+
 // ---------- the seed ----------
 
 export async function runSeed(): Promise<Record<string, unknown>> {
+  const probe = await api.asApp().requestJira(route`/rest/api/3/project/${PROJECT}`);
+  if (probe.status === 404) throw new Error(NEEDS_SHOP);
   const project = await call<{ id: string; lead: { accountId: string }; issueTypes: { id: string; name: string; subtask: boolean }[] }>(
     route`/rest/api/3/project/${PROJECT}`,
   );
@@ -215,7 +238,7 @@ export async function runSeed(): Promise<Record<string, unknown>> {
 
   const boards = await call<{ values: { id: number }[] }>(route`/rest/agile/1.0/board?projectKeyOrId=${PROJECT}`);
   const boardId = boards.values[0]?.id;
-  if (!boardId) throw new Error('SHOP has no board. Create it as a Scrum space.');
+  if (!boardId) throw new Error(`The SHOP space has no board. ${NEEDS_SHOP}`);
 
   const sprints = await ensureSprints(boardId);
   const keys = await ensureIssues(issueType.id);
@@ -230,8 +253,8 @@ export async function runSeed(): Promise<Record<string, unknown>> {
   await ensureBlocks(keys.get('sso')!, keys.get('sso-admin')!);
   await Promise.all(ISSUES.map((i) => setStatusCategory(keys.get(i.ref)!, i.done ? "done" : "new")));
 
-  // Replace all promises with the demo set.
-  for (const p of await findPromises()) await removePromise(p.id);
+  // Saving under a fixed ID replaces that demo promise; everything else on the site is left alone.
+  for (const p of await findPromises()) if (isLegacyDemo(p)) await removePromise(p.id);
   const ownerAccountId = project.lead.accountId;
   const ownerName = await getUserName(ownerAccountId);
   const now = Date.now();
@@ -252,7 +275,7 @@ export async function runSeed(): Promise<Record<string, unknown>> {
       });
     }
     await savePromise({
-      id: randomUUID(),
+      id: s.id,
       title: s.title,
       description: s.description,
       customer: s.customer,
