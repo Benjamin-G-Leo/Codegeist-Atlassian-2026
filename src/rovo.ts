@@ -7,7 +7,7 @@ import { createPromise } from './resolvers/promises';
 import { prettyDate } from './risk/rules';
 
 /**
- * Rovo actions for the Promise Keeper agent (issue #24).
+ * Rovo actions for the PromiseLine agent (issue #24).
  * Rovo passes the inputs from manifest.yml as top-level fields of the payload. Actions return plain text
  * that the agent reads; keep it short, factual and easy for a model to quote.
  */

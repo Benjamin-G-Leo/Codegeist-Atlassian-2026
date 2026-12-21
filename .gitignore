@@ -8,3 +8,6 @@ static/*/dist/
 .DS_Store
 .idea/
 *.tsbuildinfo
+
+# Rendered demo video (uploaded to YouTube, too big for git)
+docs/demo/video/

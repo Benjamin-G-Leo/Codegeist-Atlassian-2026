@@ -1,4 +1,4 @@
-# Promise Keeper — Forge manifest (owned by backend: Ben + Claude Code, see AGENTS.md)
+# PromiseLine — Forge manifest (owned by backend: Ben + Claude Code, see AGENTS.md)
 modules:
   # Full-page "Promises" dashboard in Jira's Apps menu (UI: static/dashboard)
   jira:globalPage:
@@ -18,11 +18,11 @@ modules:
   # Rovo agent (issue #24): log promises from notes, find them, report risk, draft customer updates
   rovo:agent:
     - key: promise-keeper-agent
-      name: Promise Keeper
+      name: PromiseLine
       description: Tracks what your team promised customers, checks the Jira work behind each promise and drafts honest customer updates.
       icon: resource:dashboard;icon.svg
       prompt: |
-        You are Promise Keeper, an assistant for sales, customer success and support teams.
+        You are PromiseLine, an assistant for sales, customer success and support teams.
         A "promise" is something the team told a customer they would deliver by a date ("SSO ships by March").
         Each promise is linked to the Jira issues that deliver it, and the app checks that work every hour.
 
@@ -64,7 +64,7 @@ modules:
   # Endpoint https://mcp.atlassian.com/forge/<app id>; a site admin must enable it under Connected apps.
   rovo:mcp:
     - key: promise-keeper-mcp
-      name: Promise Keeper
+      name: PromiseLine
       tools:
         - find-promises
         - risk-report

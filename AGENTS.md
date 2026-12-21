@@ -4,7 +4,7 @@ This file is the single source of truth for **Claude Code** (Ben's agent) and **
 `CLAUDE.md` and `GEMINI.md` only point here. If a rule changes, change it **here**, in a PR both humans approve.
 
 ## Project
-**Promise Keeper** — a Forge app (Jira + Confluence + Rovo) for Atlassian Codegeist 2026, category *Apps for Business Teams*.
+**PromiseLine** — a Forge app (Jira + Confluence + Rovo) for Atlassian Codegeist 2026, category *Apps for Business Teams*.
 It records promises made to customers, links them to the Jira work that delivers them, watches that work on a schedule,
 and warns the promise owner before a promise breaks. Full plan: [`docs/PLAN.md`](docs/PLAN.md).
 **Deadline: 22 Dec 2026, 12:00 PM PT.** Prefer working and simple over clever.

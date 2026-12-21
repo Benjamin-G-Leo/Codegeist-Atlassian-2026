@@ -1,8 +1,8 @@
-# Promise Keeper: Privacy policy
+# PromiseLine: Privacy policy
 
 _Last updated: 15 December 2026_
 
-Promise Keeper is a Forge app for Jira built for Atlassian Codegeist 2026. This page explains what it stores and why.
+PromiseLine is a Forge app for Jira built for Atlassian Codegeist 2026. This page explains what it stores and why.
 
 ## What the app stores
 
@@ -21,7 +21,7 @@ permissions, so you only see what you can already see in Jira.
 
 ## Where data goes
 
-Nowhere outside Atlassian. Promise Keeper runs entirely on Atlassian's Forge platform (eligible for
+Nowhere outside Atlassian. PromiseLine runs entirely on Atlassian's Forge platform (eligible for
 _Runs on Atlassian_) and makes no calls to external services. When you use its MCP tools from an AI assistant
 (for example Claude), that assistant receives the answers you ask for, under your own permissions.
 
