@@ -204,7 +204,7 @@ the server, so relations are named from Jira's own issue links.
 | [`src/rovo.ts`](src/rovo.ts) | The actions shared by the Rovo agent and MCP |
 | [`src/lib/`](src/lib) | Jira, Teamwork Graph and input validation |
 | [`static/`](static) | The dashboard and the issue panel |
-| [`docs/graph/`](docs/graph/README.md) | **A knowledge graph of the whole project:** the quickest way to see how it fits together |
+| [`docs/graph/`](docs/graph/README.md) | **A map of the whole project:** the quickest way to see how it fits together. [Open it live](https://benjamin-g-leo.github.io/Codegeist-Atlassian-2026/graph/graph.html) |
 
 <details>
 <summary><b>Run your own copy</b></summary>
