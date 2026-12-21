@@ -88,7 +88,7 @@ Promise statuses: **On track** · **At risk** · **Broken** · **Kept** (only a 
 
 ## Screenshots
 
-All taken on the production install with the demo data (16 Dec 2026).
+All taken on the production install with the demo data (16 and 22 Dec 2026).
 
 **Promises dashboard**: every promise by customer, with status, due-date hints and the reason it's at risk.
 
@@ -107,10 +107,10 @@ hourly scan flagged the promise.
 
 ![Issue panel on a Jira issue](docs/demo/screenshots/04-issue-panel.jpg)
 
-**Rovo agent**: "Which customer promises are at risk or broken right now?" The dashboard beside it switches to cards
-when there isn't room for the table.
+**Rovo agent**: "Draft an update for Acme Corp." It writes an honest email from the live Jira data, for you to review
+and send.
 
-![Rovo agent risk report](docs/demo/screenshots/06-rovo-agent.jpg)
+![Rovo agent drafting a customer update](docs/demo/screenshots/06-rovo-agent.jpg)
 
 <details>
 <summary>Narrow layout on its own</summary>
