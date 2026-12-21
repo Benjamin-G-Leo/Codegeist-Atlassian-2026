@@ -110,7 +110,7 @@ tool. It never contacts customers; it warns *your* team while there's still time
 ## How it works
 
 ```mermaid
-flowchart LR
+flowchart TB
   CF["Sales, account managers,<br/>success, support"]
   EN["Engineers"]
   AI["Any MCP client"]
